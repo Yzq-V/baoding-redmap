@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}打卡 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('footprint.static', filename='footprint.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('footprint.index') }}">我的足迹</a><span>/</span><span>新打卡</span>
+  </nav>
+
+  <div class="page-head">
+    <div class="page-head__eyebrow">Check in</div>
+    <h1>记一次走访</h1>
+    <p>写清日期、几句感想，可以附一张现场照片。照片只收 jpg/png，不超过 5 MB。</p>
+  </div>
+
+  <div class="fp-note">
+    <b>这些信息怎么用：</b>你填的日期、感想和照片只存在本站数据库里，<b>仅你本人和管理员可见</b>，
+    不会出现在文物详情页上；管理员做「打卡最多地点」统计时只用到「哪一处、哪一天」，不读你的感想和照片。
+    删除一条打卡会连同它的照片一起删掉。
+  </div>
+
+  <form class="fp-form" method="post" action="{{ url_for('footprint.checkin') }}"
+        enctype="multipart/form-data" novalidate>
+    <div class="fp-form__main">
+      <div class="field">
+        <label for="site_id">去了哪里 <em>*</em></label>
+        <select class="select" id="site_id" name="site_id" required>
+          <option value="">— 请选择一处文物 —</option>
+          {% set ns = namespace(county='') %}
+          {% for s in sites %}
+            {% if s.county != ns.county %}
+              {% if ns.county %}</optgroup>{% endif %}
+              <optgroup label="{{ s.county }}">
+              {% set ns.county = s.county %}
+            {% endif %}
+            <option value="{{ s.id }}" {% if site_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+          {% if ns.county %}</optgroup>{% endif %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="visit_date">参观日期 <em>*</em></label>
+        <input class="input" type="date" id="visit_date" name="visit_date"
+               value="{{ raw_date or today }}" max="{{ today }}" required>
+      </div>
+
+      <div class="field">
+        <label for="note">感想（选填，最多 500 字）</label>
+        <textarea class="textarea" id="note" name="note" rows="6" maxlength="500"
+                  placeholder="比如：地道全长近三千米，弯腰走了一段，才明白当年是怎么打仗的。">{{ note or '' }}</textarea>
+      </div>
+
+      <div class="field">
+        <label for="photo">照片（选填）</label>
+        <input class="input" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+        <p class="field__hint">只收 jpg / png，单张不超过 5 MB；上传后会重命名保存。</p>
+      </div>
+
+      <div class="fp-form__actions">
+        <button class="btn btn--primary" type="submit">保存这次打卡</button>
+        <a class="btn btn--ghost" href="{{ url_for('footprint.index') }}">取消</a>
+      </div>
+    </div>
+
+    <aside class="fp-form__side">
+      <div class="side-card">
+        <h3>为什么记日期</h3>
+        <p>足迹按参观日期排序，而不是按录入顺序。这样回头看的是一条真实走过的路线。</p>
+      </div>
+      <div class="side-card">
+        <h3>照片会存到哪</h3>
+        <p>存在服务器的 <span class="code">static/uploads/年月/</span> 下，文件名换成随机串，
+           避免重名和中文乱码。</p>
+      </div>
+      <div class="side-card">
+        <h3>随时可删</h3>
+        <p>记错了？在足迹页点「删除」即可，照片文件会一起清掉。</p>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

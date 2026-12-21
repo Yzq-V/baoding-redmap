@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block bodyclass %}home{% endblock %}
+
+{% block title %}保定红色足迹地图 · {{ site_count }} 处不可移动革命文物{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="wrap">
+    <p class="hero__eyebrow">Baoding · Revolutionary Relics</p>
+
+    {% set uname = current_user.username if (current_user is defined and current_user) else session.get('username') %}
+    {% if uname %}
+    <p class="hero__welcome">欢迎回来，{{ uname }}</p>
+    {% endif %}
+
+    <h1 class="hero-title">
+      <span class="line"><span>保定<em>红色</em>足迹</span></span>
+      <span class="line"><span>地图</span></span>
+    </h1>
+
+    <p class="hero__lead">
+      <b>{{ stats.sites }}</b> 处不可移动革命文物，散落在 <b>{{ stats.counties }}</b> 个县区。<br>
+      查得到、看得见、记得住——每一条都标着它从哪来。
+    </p>
+
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="{{ url_for('browse.index') }}">开始查找</a>
+      <a class="btn btn--gold" href="{{ url_for('map.index') }}">在地图上看</a>
+    </div>
+
+    <div class="hero__meta">
+      <span><i></i>名录：河北省文物局</span>
+      <span><i></i>全国重点 {{ stats.national }} 处</span>
+      <span><i></i>省级 {{ stats.province }} 处</span>
+      <span><i></i>坐标：高德 GCJ-02</span>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat reveal">
+      <span class="stat-num" data-count="{{ stats.sites }}">{{ stats.sites }}</span>
+      <span class="stat-label">处不可移动革命文物</span>
+    </div>
+    <div class="stat reveal" data-delay="80">
+      <span class="stat-num" data-count="{{ stats.counties }}">{{ stats.counties }}</span>
+      <span class="stat-label">个县区有分布</span>
+    </div>
+    <div class="stat reveal" data-delay="160">
+      <span class="stat-num" data-count="{{ stats.categories }}">{{ stats.categories }}</span>
+      <span class="stat-label">种类别</span>
+    </div>
+    <div class="stat reveal" data-delay="240">
+      <span class="stat-num" data-count="{{ stats.museums }}">{{ stats.museums }}</span>
+      <span class="stat-label">座关联博物馆</span>
+    </div>
+  </div>
+</section>
+
+<section class="entries">
+  <div class="wrap">
+    <div class="entries-grid">
+      <a class="entry reveal" href="{{ url_for('browse.index') }}">
+        <span class="entry-no">01 / 查</span>
+        <h2>浏览查找</h2>
+        <p>按县区、级别、类别逐层筛选，或直接搜名称。每条都标着出处，点开能看到简介、关联场馆和坐标。</p>
+        <span class="entry-go">进入浏览 →</span>
+      </a>
+      <a class="entry reveal" data-delay="100" href="{{ url_for('map.index') }}">
+        <span class="entry-no">02 / 看</span>
+        <h2>地图</h2>
+        <p>{{ stats.sites }} 个点铺在保定地图上，按县区、类别过滤，点开标记看名称、级别与走访状态。</p>
+        <span class="entry-go">打开地图 →</span>
+      </a>
+      <a class="entry reveal" data-delay="200" href="{{ url_for('lines.index') }}">
+        <span class="entry-no">03 / 走</span>
+        <h2>主题线路</h2>
+        <p>六条线路，按史实发生的时间段和地理顺序把散落的点串起来。每站有讲解词，可以点开听。</p>
+        <span class="entry-go">选择线路 →</span>
+      </a>
+      <a class="entry reveal" data-delay="300" href="{{ url_for('trip.index') }}">
+        <span class="entry-no">04 / 排</span>
+        <h2>参观计划</h2>
+        <p>告诉它从哪出发、去几天、每天几个小时，按级别、距离和资料完整度排出分天行程，附补位建议。可保存、分享，还能导出海报。</p>
+        <span class="entry-go">规划行程 →</span>
+      </a>
+      <a class="entry reveal" data-delay="400" href="{{ url_for('footprint.index') }}">
+        <span class="entry-no">05 / 记</span>
+        <h2>我的足迹</h2>
+        <p>去过哪、哪天去的、带了什么感想，都留在这里。按走访日期排成一条时间轴。</p>
+        <span class="entry-go">查看足迹 →</span>
+      </a>
+      <a class="entry reveal" data-delay="500" href="{{ url_for('lines.passport') }}">
+        <span class="entry-no">06 / 章</span>
+        <h2>红色护照</h2>
+        <p>六条线路各有一枚印章，走过其中一站就点亮一枚。集齐全部，护照上会盖上"集齐"的章。</p>
+        <span class="entry-go">翻开护照 →</span>
+      </a>
+      <a class="entry reveal" data-delay="600" href="{{ url_for('scroll.index') }}">
+        <span class="entry-no">07 / 卷</span>
+        <h2>红迹长卷</h2>
+        <p>从 1931 到 1949，二十七个历史节点沿时间轴铺开，把保定的红色记忆串成一条可滚动的长卷。每个事件都标了出处。</p>
+        <span class="entry-go">展开长卷 →</span>
+      </a>
+      <a class="entry reveal" data-delay="700" href="{{ url_for('atlas.index') }}">
+        <span class="entry-no">08 / 星</span>
+        <h2>薪火星图</h2>
+        <p>{{ stats.sites }} 处文物按真实经纬度投成一张星图，每打卡一处就点亮一颗；县区进度、六条线路、打卡热力一眼看全。</p>
+        <span class="entry-go">点亮星图 →</span>
+      </a>
+    </div>
+
+    <div class="notice">
+      <b>关于数据</b>　本图收录的 {{ stats.sites }} 处文物来自河北省文物局公布的《河北省不可移动革命文物名录》第一、三批，
+      每条记录的「出处」字段都能追到具体文件。名录原文只有名称、县区、级别、批次，不含简介——
+      我们为 <b>{{ stats.with_intro }}</b> 处文物补了简介与史事背景，来源为河北省文物局《全国重点文物保护单位简介》、
+      河北日报专题、澎湃新闻·澎湃号政务《红色纪念地》系列、各县人民政府网与河北省退役军人事务厅公示、中国军网等，
+      每条都带原文链接；
+      其余 {{ stats.sites - stats.with_intro }} 处暂无可核来源，详情页如实标注，不编造。
+    </div>
+  </div>
+</section>
+
+{% endblock %}

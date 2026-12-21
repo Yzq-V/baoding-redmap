@@ -1,0 +1,1021 @@
+/* ============================================================
+   保定红色足迹地图 · 站点样式（v2 红金党性风）
+   纪律：
+   1. 不写金色渐变文字；金色只做 1px 线、编号、小图标
+   2. 不用 box-shadow 撑层次，用 1px 描边 + 底色差
+   3. 圆角 ≤ 4px
+   4. 大面积红只出现在首屏、页脚、强调区块
+   ============================================================ */
+
+/* ---------------- 排版保险 ---------------- */
+/* 中文破折号（——）与连续英文单词在窄屏会挤出容器边界，统一允许断行 */
+p, li, dd, dt, h1, h2, h3, h4 { overflow-wrap: break-word; }
+/* 用 clip 而不是 hidden：hidden 会把 body 变成滚动容器，导致 body 内所有 position: sticky 失效；
+   clip 只裁剪横向溢出、不创建滚动容器，导航等 sticky 元素才能相对视口吸顶。 */
+html, body { overflow-x: clip; }
+/* 原生 hidden 属性必须压过 .btn 等组件的 display（否则隐藏的元素会被组件样式顶出来） */
+[hidden] { display: none !important; }
+
+/* ---------------- 导航 ---------------- */
+.nav {
+  position: sticky; top: 0; z-index: var(--z-nav);
+  background: rgba(247, 242, 231, .92);
+  backdrop-filter: saturate(1.2) blur(10px);
+  border-bottom: var(--bw) solid var(--line);
+}
+.nav__inner {
+  max-width: var(--w-wide); margin: 0 auto;
+  padding: 0 var(--pad-x);
+  height: 68px; display: flex; align-items: center; gap: var(--sp-6);
+}
+.nav__brand {
+  display: flex; align-items: center; gap: var(--sp-3);
+  min-height: 44px;
+  font-family: var(--font-serif); font-size: var(--fs-5); font-weight: 700;
+  color: var(--ink); letter-spacing: .04em; white-space: nowrap;
+}
+/* 印章式 logo：红底白字，方形 */
+.nav__seal {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center;
+  background: var(--red-700); color: #fff;
+  font-family: var(--font-serif); font-size: 15px; font-weight: 700;
+  letter-spacing: 0; line-height: 1;
+  border-radius: var(--r-sm);
+  /* 极轻的内阴影做"盖印"感，不是发光 */
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+.nav__links { display: flex; align-items: center; gap: var(--sp-5); margin-left: auto; }
+.nav__link {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 40px;
+  font-size: var(--fs-3); color: var(--ink-2); letter-spacing: .06em;
+  padding: 0 6px; transition: color var(--dur-1) var(--ease-out);
+}
+.nav__link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--red-500); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.nav__link:hover { color: var(--red-700); }
+.nav__link:hover::after, .nav__link.is-active::after { transform: scaleX(1); }
+.nav__link.is-active { color: var(--red-700); }
+
+.nav__user { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-2); color: var(--ink-3); }
+.nav__user b { color: var(--red-700); font-weight: 600; }
+
+/* ---------------- 按钮 ---------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  height: 42px; padding: 0 var(--sp-5);
+  font-family: var(--font-sans); font-size: var(--fs-3); font-weight: 600; letter-spacing: .06em;
+  border: var(--bw) solid transparent; border-radius: var(--r-sm);
+  cursor: pointer; transition: background var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  text-decoration: none; white-space: nowrap;
+}
+.btn--primary { background: var(--red-700); color: #fff; border-color: var(--red-700); }
+.btn--primary:hover { background: var(--red-600); border-color: var(--red-600); color: #fff; }
+.btn--ghost { background: transparent; color: var(--red-700); border-color: var(--red-700); }
+.btn--ghost:hover { background: var(--red-700); color: #fff; }
+.btn--gold { background: transparent; color: var(--gold-700); border-color: var(--gold-500); }
+.btn--gold:hover { background: var(--gold-500); color: #2A1E05; }
+.btn--sm { height: 40px; padding: 0 var(--sp-4); font-size: var(--fs-2); }
+.btn--block { width: 100%; }
+
+/* ---------------- 卡片 ---------------- */
+.card {
+  background: var(--paper-2);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.card:hover { border-color: var(--gold-500); }
+.card--lift:hover { transform: translateY(-3px); }
+.card__body { padding: var(--sp-5); }
+
+/* ---------------- 标签 ---------------- */
+.tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 var(--sp-2);
+  font-size: var(--fs-1); letter-spacing: .08em;
+  border-radius: var(--r-sm); white-space: nowrap;
+}
+.tag--red { background: var(--red-100); color: var(--red-700); border: 1px solid rgba(140,26,29,.18); }
+.tag--gold { background: var(--gold-100); color: var(--gold-700); border: 1px solid rgba(201,162,39,.28); }
+.tag--ink { background: var(--paper-3); color: var(--ink-2); border: 1px solid var(--line); }
+.tag--solid { background: var(--red-700); color: #fff; border: 1px solid var(--red-700); }
+
+/* 级别徽标：全国重点用实心红，其余描边 */
+.badge-level {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 var(--sp-3);
+  font-size: var(--fs-1); letter-spacing: .1em; border-radius: var(--r-sm);
+  border: 1px solid var(--line-2); color: var(--ink-2); background: var(--paper-2);
+}
+.badge-level--gj { background: var(--red-700); border-color: var(--red-700); color: #fff; }
+.badge-level--sj { background: var(--gold-100); border-color: var(--gold-500); color: var(--gold-700); }
+
+/* ---------------- 表格 ---------------- */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-3); }
+.table th, .table td {
+  text-align: left; padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line); vertical-align: top;
+}
+.table th {
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--fs-2);
+  color: var(--ink-2); letter-spacing: .1em;
+  background: var(--paper-3); border-bottom: 1px solid var(--line-2);
+}
+.table tbody tr:hover { background: rgba(201,162,39,.06); }
+
+/* ---------------- 表单 ---------------- */
+.field { display: block; margin-bottom: var(--sp-4); }
+.field__label {
+  display: block; margin-bottom: var(--sp-2);
+  font-size: var(--fs-2); color: var(--ink-2); letter-spacing: .08em;
+}
+.input, .select, .textarea {
+  width: 100%; padding: 10px var(--sp-3);
+  font-family: var(--font-sans); font-size: var(--fs-3); color: var(--ink);
+  background: var(--paper-2); border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.input:focus, .select:focus, .textarea:focus {
+  outline: none; border-color: var(--red-600);
+  box-shadow: 0 0 0 2px rgba(163,32,36,.10);
+}
+/* 键盘焦点必须看得见：输入控件补回外圈 */
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible {
+  outline: 2px solid var(--red-600);
+  outline-offset: 1px;
+}
+.textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
+
+/* ---------------- 提示条 ---------------- */
+.flash {
+  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
+  font-size: var(--fs-3); border-radius: var(--r-sm);
+  border-left: 3px solid var(--red-600); background: var(--red-100); color: var(--red-800);
+}
+.flash--ok { border-left-color: var(--ok); background: #EAF0EA; color: #2C4A34; }
+.flash--warn { border-left-color: var(--warn); background: #F7EFDE; color: #6E4A12; }
+
+/* ---------------- 分页 ---------------- */
+.pager { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
+.pager__item,
+.pager a,
+.pager > span:not([style]) {
+  min-width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 var(--sp-3); font-size: var(--fs-2);
+  border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  color: var(--ink-2); background: var(--paper-2);
+  transition: all var(--dur-1) var(--ease-out);
+}
+.pager a:hover, .pager__item:hover { border-color: var(--red-600); color: var(--red-700); }
+.pager .is-current, .pager__item.is-current { background: var(--red-700); border-color: var(--red-700); color: #fff; }
+.pager .is-disabled, .pager__item.is-disabled { opacity: .4; pointer-events: none; }
+.pager > span[style] { min-width: 0; height: auto; border: 0; background: none; padding: 0; color: var(--ink-3); font-size: var(--fs-2); }
+
+/* ---------------- 页脚 ---------------- */
+.footer {
+  margin-top: var(--sp-10);
+  background: var(--red-900); color: var(--on-dark-2);
+  padding: var(--sp-8) 0 var(--sp-6);
+  border-top: 3px solid var(--gold-500);
+}
+.footer__inner {
+  max-width: var(--w-max); margin: 0 auto; padding: 0 var(--pad-x);
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--sp-7);
+}
+.footer h4 {
+  font-size: var(--fs-3); color: var(--gold-300); margin-bottom: var(--sp-3);
+  letter-spacing: .12em; font-weight: 600;
+}
+.footer p, .footer li { font-size: var(--fs-2); line-height: 1.9; color: var(--on-dark-2); }
+.footer a { color: var(--on-dark-2); }
+.footer a:hover { color: var(--gold-300); }
+.footer__bottom {
+  max-width: var(--w-max); margin: var(--sp-6) auto 0; padding: var(--sp-4) var(--pad-x) 0;
+  border-top: 1px solid rgba(201,162,39,.24);
+  display: flex; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+  font-size: var(--fs-1); color: var(--on-dark-2); letter-spacing: .06em;
+}
+
+/* ---------------- 通用区块 ---------------- */
+.section { padding: var(--sp-9) 0; }
+.section--tight { padding: var(--sp-7) 0; }
+.section__head { margin-bottom: var(--sp-6); }
+.section__title {
+  font-size: var(--fs-6); letter-spacing: .04em; margin-bottom: var(--sp-2);
+}
+.section__desc { font-size: var(--fs-3); color: var(--ink-3); max-width: var(--w-text); }
+
+/* 空状态 */
+.empty {
+  padding: var(--sp-8) var(--sp-5); text-align: center;
+  color: var(--ink-3); font-size: var(--fs-3);
+  border: 1px dashed var(--line-2); border-radius: var(--r-md); background: var(--paper-2);
+}
+
+/* 深底区块（首屏 / 地图） */
+.on-dark { background: var(--dark); color: var(--on-dark); }
+.on-dark .section__title, .on-dark h1, .on-dark h2, .on-dark h3 { color: var(--on-dark); }
+
+@media (max-width: 860px) {
+  .nav__inner { height: 60px; gap: var(--sp-3); }
+  .nav__links { gap: var(--sp-4); }
+  .nav__link { font-size: var(--fs-2); }
+  .footer__inner { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .section { padding: var(--sp-7) 0; }
+}
+
+/* ========== 移动端（<= 640px）========== */
+@media (max-width: 640px) {
+  .wrap { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+
+  .nav__inner {
+    height: auto; min-height: 52px;
+    flex-wrap: wrap; gap: var(--sp-1);
+    padding: 4px var(--sp-3);
+  }
+  .nav__brand { font-size: var(--fs-4); flex: 1 1 auto; min-height: 44px; gap: var(--sp-2); }
+  .nav__seal { width: 28px; height: 28px; font-size: var(--fs-3); }
+  /* 单行导航：放不下时横向滑动（隐藏滚动条 + 右侧渐隐提示），
+     把导航高度从 173px 压到 ~100px，首屏能露出统计条。 */
+  .nav__links {
+    order: 3; flex: 0 0 100%;
+    margin-left: 0; min-width: 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0;
+    min-height: 44px;
+  }
+  .nav__links::-webkit-scrollbar { display: none; }
+  .nav__links > * { flex: 0 0 auto; }
+  .nav__links.is-scrollable {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .nav__links.is-scrollable.is-at-end {
+    -webkit-mask-image: none; mask-image: none;
+  }
+  .nav__link {
+    display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; font-size: var(--fs-2); letter-spacing: 0;
+    min-height: 44px; min-width: 40px; padding: 0 3px;
+  }
+  .nav__links .btn--sm { height: 44px; min-width: 44px; padding: 0 var(--sp-2); justify-content: center; }
+  .nav__user { display: none; }
+
+  .footer__inner { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .footer__bottom { flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+
+  .btn-row { flex-direction: column; align-items: stretch; }
+  .btn-row .btn { width: 100%; justify-content: center; }
+  .hero__actions .btn { width: 100%; justify-content: center; }
+
+  .table-wrap, .table { display: block; width: 100%; overflow-x: auto; }
+
+  .page-head h1 { font-size: var(--fs-6); }
+  .section { padding: var(--sp-6) 0; }
+
+  .hero::after { display: none; }
+  .hero { padding: clamp(36px, 7vh, 72px) 0 clamp(32px, 5vh, 56px); }
+  .hero-title { font-size: clamp(36px, 9.4vw, 54px); }
+  .hero__actions { flex-direction: column; align-items: stretch; }
+}
+
+/* 防止任何装饰元素把页面撑出横向滚动条（clip 不创建滚动容器，保证 sticky 生效） */
+html { overflow-x: clip; }
+body { overflow-x: clip; max-width: 100%; }
+
+/* 100vw 在移动端会把纵向滚动条的宽度也算进去，导致内容比可视区宽、
+   右侧被 body 的 overflow-x:clip 裁掉（筛选框、描述文字都会被切）。
+   用 100% 才是父容器真实可用宽度。 */
+.wrap, .wrap-wide, .wrap-text { max-width: min(var(--w-max), 100%); }
+.page-head p { overflow-wrap: anywhere; }
+
+/* ---------- 页面跳转进度条 ---------- */
+.loadbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--red-500);
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: width .55s cubic-bezier(.16, 1, .3, 1), opacity .25s ease;
+}
+.loadbar.is-on { width: 78%; opacity: 1; }
+.loadbar.is-done { width: 100%; opacity: 0; }
+
+/* 表单提交后的按钮禁用态 */
+button[data-busy], input[data-busy] {
+  cursor: progress;
+  opacity: .72;
+}
+/* ---------- 照片灯箱 ---------- */
+.photo-grid img { cursor: zoom-in; }
+
+.lb {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 4vh 4vw;
+  background: rgba(20, 10, 9, .93);
+}
+.lb.is-on { display: flex; }
+
+.lb__fig {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 92vw;
+  max-height: 92vh;
+  margin: 0;
+}
+
+.lb__fig img {
+  max-width: 92vw;
+  max-height: 82vh;
+  object-fit: contain;
+  border: 1px solid rgba(201, 162, 39, .38);
+  background: var(--dark);
+}
+
+.lb__fig figcaption {
+  color: var(--on-dark-2);
+  font-size: 13px;
+  letter-spacing: .02em;
+  text-align: center;
+}
+
+.lb__x {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  color: var(--on-dark);
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .85;
+}
+.lb__x:hover { opacity: 1; }
+.lb__x:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; }
+
+/* ============================================================
+   内页红金主题（v3）
+   参考：深红底 + 金色流光丝带的喜庆版式。
+   首页 body.home 不受影响，保持 v2 的纸底。
+   ============================================================ */
+
+body:not(.home) {
+  background-color: #4E0B0D;
+  background-image:
+    /* 金色斜向细流光（参考图里的丝带纹理） */
+    repeating-linear-gradient(116deg,
+      rgba(201, 162, 39, .055) 0px,
+      rgba(201, 162, 39, .055) 1px,
+      transparent 1px,
+      transparent 13px),
+    repeating-linear-gradient(64deg,
+      rgba(201, 162, 39, .028) 0px,
+      rgba(201, 162, 39, .028) 1px,
+      transparent 1px,
+      transparent 19px),
+    /* 顶部两处暖光，模拟参考图的中心聚光 */
+    radial-gradient(1500px 720px at 50% -14%, #A02328 0%, rgba(160, 35, 40, 0) 62%),
+    radial-gradient(920px 640px at 92% 4%, #7E1417 0%, rgba(126, 20, 23, 0) 58%),
+    linear-gradient(180deg, #6B0F12 0%, #4E0B0D 52%, #3A0709 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* 内页内容区变纸色卡片，浮在红底上 */
+body:not(.home) .wrap {
+  background: var(--paper-2);
+  border: 1px solid rgba(201, 162, 39, .30);
+  border-radius: var(--r-sm);
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, .07),
+    0 2px 0 rgba(201, 162, 39, .10),
+    0 24px 72px rgba(0, 0, 0, .42);
+  padding: var(--sp-7) var(--sp-7) var(--sp-8);
+  margin-top: var(--sp-7);
+  margin-bottom: var(--sp-7);
+}
+
+/* 卡片里的简介块要与卡片底色区分开 */
+body:not(.home) .intro-block { background: var(--paper); }
+
+/* 内页导航：深红底 + 金色字 */
+body:not(.home) .nav {
+  background: rgba(74, 11, 13, .95);
+  border-bottom-color: rgba(201, 162, 39, .30);
+  box-shadow: 0 1px 0 rgba(201, 162, 39, .10);
+}
+body:not(.home) .nav__brand { color: var(--on-dark); }
+body:not(.home) .nav__seal {
+  background: var(--gold-500);
+  color: #4E0B0D;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+}
+body:not(.home) .nav__link { color: rgba(243, 234, 218, .86); }
+body:not(.home) .nav__link:hover,
+body:not(.home) .nav__link.is-active { color: var(--gold-300); }
+body:not(.home) .nav__link::after { background: var(--gold-500); }
+body:not(.home) .nav__user { color: rgba(243, 234, 218, .85); }
+body:not(.home) .nav__user b { color: var(--gold-300); }
+body:not(.home) .nav__user a { color: rgba(243, 234, 218, .86); }
+/* 深红导航上的描边按钮：红字压红底看不见，改用浅金 */
+body:not(.home) .nav .btn--ghost {
+  color: var(--gold-300);
+  border-color: rgba(232, 206, 121, .65);
+}
+body:not(.home) .nav .btn--ghost:hover {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: #2A1E05;
+}
+body:not(.home) .skip-link { background: var(--gold-500); color: #2A1E05; }
+
+/* 页面标题：金色小标 + 深红主标，落在纸卡上 */
+body:not(.home) .page-head { border-bottom-color: rgba(201, 162, 39, .26); }
+
+/* 移动端：卡片内边距收窄，避免内容被挤 */
+@media (max-width: 720px) {
+  body:not(.home) .wrap {
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+    margin-top: var(--sp-4);
+    margin-bottom: var(--sp-5);
+  }
+}
+
+/* ---------- 红金内页：第二轮微调 ---------- */
+body:not(.home) {
+  background-image:
+    repeating-linear-gradient(116deg,
+      rgba(201, 162, 39, .085) 0px,
+      rgba(201, 162, 39, .085) 1px,
+      transparent 1px,
+      transparent 13px),
+    repeating-linear-gradient(64deg,
+      rgba(232, 206, 121, .045) 0px,
+      rgba(232, 206, 121, .045) 1px,
+      transparent 1px,
+      transparent 19px),
+    radial-gradient(1500px 720px at 50% -14%, #A8282D 0%, rgba(168, 40, 45, 0) 62%),
+    radial-gradient(920px 640px at 92% 4%, #8A171A 0%, rgba(138, 23, 26, 0) 58%),
+    linear-gradient(180deg, #731013 0%, #520C0E 52%, #3A0709 100%);
+}
+
+body:not(.home) .wrap {
+  position: relative;
+  padding: 40px 48px 56px;
+  margin-top: 56px;
+  margin-bottom: 56px;
+}
+/* 卡片顶边一条金色细线，呼应参考图的金色丝带 */
+body:not(.home) .wrap::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg,
+    rgba(201, 162, 39, 0) 0%,
+    rgba(201, 162, 39, .55) 12%,
+    rgba(232, 206, 121, .95) 50%,
+    rgba(201, 162, 39, .55) 88%,
+    rgba(201, 162, 39, 0) 100%);
+}
+/* 标题区上留白收窄，避免卡片顶部空一大块 */
+body:not(.home) .page-head { padding-top: var(--sp-4); }
+/* 卡片内第一层元素不要顶到金线 */
+body:not(.home) .wrap > .crumb:first-child { margin-top: 0; }
+
+@media (max-width: 720px) {
+  body:not(.home) .wrap {
+    padding: 28px 18px 40px;
+    margin-top: 20px;
+    margin-bottom: 24px;
+  }
+}
+
+/* ---------- 错误页在深红底上的可读性 ---------- */
+body:not(.home) .err-wrap,
+body:not(.home) .error-page {
+  background: var(--paper-2);
+  border: 1px solid rgba(201, 162, 39, .30);
+  box-shadow: 0 24px 72px rgba(0, 0, 0, .42);
+}
+
+/* ---------- flash 条：不单独成卡，金系配色 ---------- */
+body:not(.home) .wrap--flash {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 24px auto 0;
+  max-width: var(--w-max);
+}
+body:not(.home) .flash {
+  background: rgba(201, 162, 39, .13);
+  border-left: 3px solid var(--gold-500);
+  color: #F3EADA;
+  font-size: var(--fs-3);
+}
+body:not(.home) .flash--warn {
+  background: rgba(200, 16, 46, .18);
+  border-left-color: var(--red-500);
+}
+body:not(.home) .flash--ok {
+  background: rgba(201, 162, 39, .13);
+  border-left-color: var(--gold-500);
+}
+
+/* ---------- 红金提亮（v4）：背景更亮、金线更明显 ---------- */
+body:not(.home) {
+  background-color: #7E1417;
+  background-image:
+    repeating-linear-gradient(116deg,
+      rgba(232, 206, 121, .135) 0px,
+      rgba(232, 206, 121, .135) 1px,
+      transparent 1px,
+      transparent 13px),
+    repeating-linear-gradient(64deg,
+      rgba(255, 224, 150, .075) 0px,
+      rgba(255, 224, 150, .075) 1px,
+      transparent 1px,
+      transparent 19px),
+    radial-gradient(1500px 760px at 50% -14%, #C43A2E 0%, rgba(196, 58, 46, 0) 64%),
+    radial-gradient(920px 660px at 92% 4%, #A8262B 0%, rgba(168, 38, 43, 0) 60%),
+    linear-gradient(180deg, #9C1F23 0%, #7E1417 52%, #5C0F11 100%);
+}
+
+/* 导航同步提亮，并加一条金色下边 */
+body:not(.home) .nav {
+  background: rgba(146, 26, 30, .96);
+  border-bottom-color: rgba(232, 206, 121, .38);
+}
+body:not(.home) .nav__seal {
+  background: linear-gradient(160deg, #E8CE79 0%, #C9A227 100%);
+  color: #6B1215;
+}
+
+/* 卡片金边加亮一点 */
+body:not(.home) .wrap {
+  border-color: rgba(232, 206, 121, .42);
+  box-shadow:
+    0 0 0 1px rgba(232, 206, 121, .10),
+    0 2px 0 rgba(232, 206, 121, .14),
+    0 24px 72px rgba(0, 0, 0, .38);
+}
+
+/* flash 条也提亮 */
+body:not(.home) .flash {
+  background: rgba(232, 206, 121, .16);
+  border-left-color: #E8CE79;
+}
+
+/* 移动端 / 触屏：fixed 背景在 iOS 与低端机上会掉帧，改为随页面滚动 */
+@media (max-width: 860px), (hover: none) {
+  body:not(.home) { background-attachment: scroll; }
+}
+
+/* 灯箱打开时锁住背景滚动，同时避免焦点跑到背后 */
+.lb.is-on { overscroll-behavior: contain; }
+
+/* ========== 跨模块触控目标补强 ==========
+   模块 CSS（map.css / route.css 等）在本文件之后加载，这里用 body 前缀提高优先级，
+   把地图缩放按钮、地图定位按钮、线路切换标签补到 40–44px，满足触控可点。 */
+body .leaflet-control-zoom a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 20px !important;
+}
+body .map-locate {
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding-top: 0; padding-bottom: 0;
+}
+body .rt-tab {
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding-top: 0; padding-bottom: 0;
+}
+/* 地图点位 12px 圆点视觉不变，用透明伪元素把可点区域扩到 32×32，方便触屏 */
+body .leaflet-marker-icon.mk::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+/* ============================================================
+   第二轮 · 交互与动效（motion-prompt P0/P1）
+   约定：
+   - 所有「隐藏/收起」的初始态都挂在 html.js-motion 下，无 JS 或脚本失败时内容完整可见；
+   - 只用 transform / opacity（个别 box-shadow、背景色渐变按清单允许）；
+   - 位移 ≤ 12px、缩放 ≤ 1.1、时长 .3–.6s（整页淡出 .18s、进度条即时）；
+   - 悬停类效果包在 (hover: hover) and (pointer: fine) 里，触屏不残留 hover 态；
+   - reduced-motion 在文末统一关掉。
+   ============================================================ */
+
+/* ---------- 1. 导航：下划线右进左收 + 滚动阴影 ---------- */
+.nav { transition: background-color .25s var(--ease-out); }
+.nav::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
+  background: linear-gradient(180deg, rgba(28, 26, 23, .14), rgba(28, 26, 23, 0));
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s var(--ease-out);
+}
+.nav.is-scrolled::after { opacity: 1; }
+html.js-motion .nav.is-scrolled { background: rgba(247, 242, 231, .98); }
+body:not(.home) .nav.is-scrolled { background: rgba(120, 18, 22, .98); }
+
+.nav__link.is-active::after,
+.nav__link:focus-visible::after { transform-origin: left center; transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .nav__link::after { transform-origin: right center; }
+  .nav__link:hover::after {
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+}
+
+/* 深红底上的按钮配色修正：
+   - 顶栏「登录」原本是红底白字，压在深红导航上几乎看不见 → 改金底深字；
+   - 地图侧栏「生成参观计划」是 .btn--gold，金褐字在深红底对比不足 → 改浅金字 + 金边。 */
+body:not(.home) .nav .btn--primary {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: #2A1E05;
+}
+body:not(.home) .nav .btn--primary:hover {
+  background: var(--gold-300);
+  border-color: var(--gold-300);
+  color: #2A1E05;
+}
+body:not(.home) .map-panel .btn--gold {
+  background: transparent;
+  border-color: rgba(232, 206, 121, .62);
+  color: var(--gold-300);
+}
+body:not(.home) .map-panel .btn--gold:hover {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: #2A1E05;
+}
+
+/* ---------- 2. 按钮扫光（仅悬停一次） ---------- */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 36%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .30), rgba(255, 255, 255, 0));
+  transform: translateX(-160%) skewX(-18deg);
+  opacity: 0; pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::after {
+    opacity: 1;
+    animation: btnSweep .9s var(--ease-out) 1;
+  }
+}
+@keyframes btnSweep {
+  0%   { transform: translateX(-160%) skewX(-18deg); }
+  100% { transform: translateX(420%) skewX(-18deg); }
+}
+
+/* 导航印章 logo 入场扫光一次（加载时） */
+.nav__seal { position: relative; overflow: hidden; }
+html.js-motion .nav__seal::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 50%, rgba(255, 255, 255, 0) 70%);
+  transform: translateX(-120%);
+  animation: sealSweep .8s var(--ease-out) .35s 1 both;
+}
+@keyframes sealSweep {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+/* ---------- 3. 卡片抬升与阴影（首页入口 / 线路卡 / 通用卡） ---------- */
+@media (hover: hover) and (pointer: fine) {
+  body .entry:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px -24px rgba(78, 11, 13, .55);
+  }
+  body .rt-card {
+    transition: transform .35s var(--ease-out), border-color .3s var(--ease-out), box-shadow .35s var(--ease-out);
+  }
+  body .rt-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--gold-500);
+    border-top-color: var(--gold-500);
+    box-shadow: 0 16px 36px -22px rgba(78, 11, 13, .55);
+  }
+  body .card {
+    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+  }
+  body .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 32px -22px rgba(78, 11, 13, .45);
+  }
+}
+
+/* ---------- 4. 图片放大 ---------- */
+body .photo-grid figure { overflow: hidden; }
+body .photo-grid img {
+  transition: transform .5s var(--ease-out), filter .5s var(--ease-out);
+}
+body .tl-item__photo img {
+  transition: transform .5s var(--ease-out), filter .5s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  body .photo-grid figure:hover img { transform: scale(1.06); filter: saturate(1) contrast(1.05); }
+  body .tl-item__photo:hover img { transform: scale(1.06); }
+}
+
+/* ---------- 5. 灯箱入场（淡入 + 轻微上浮） ---------- */
+.lb {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .28s var(--ease-out), visibility 0s linear .28s;
+}
+.lb.is-on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity .28s var(--ease-out), visibility 0s linear 0s;
+}
+.lb__fig {
+  transform: translateY(10px) scale(.94);
+  opacity: 0;
+  transition: transform .34s var(--ease-out), opacity .3s var(--ease-out);
+}
+.lb.is-on .lb__fig { transform: none; opacity: 1; }
+
+/* ---------- 6. 空状态入场 ---------- */
+html.js-motion .block-empty,
+html.js-motion .fp-empty {
+  animation: emptyIn .35s var(--ease-out) both;
+}
+@keyframes emptyIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+/* 线描放大镜（纯 CSS/SVG 数据 URI，不引外链） */
+.block-empty::before {
+  content: ""; display: block; width: 56px; height: 56px; margin: 0 auto var(--sp-3);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%23C4B492' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='13'/%3E%3Cpath d='M34 34l11 11'/%3E%3Cpath d='M18 24h12M24 18v12' stroke='%23DCCFB4'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .9;
+}
+
+/* ---------- 7. 列表与标签进入 ---------- */
+html.js-motion .chip { animation: chipIn .22s var(--ease-out) both; }
+@keyframes chipIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+html.js-motion .relic-list.is-entering > .relic {
+  animation: listIn .28s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes listIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 8. 时间轴描绘：竖线展开 + 节点圆点依次出现 ---------- */
+html.js-motion .timeline::before {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform .9s var(--ease-out);
+}
+html.js-motion .timeline.is-drawn::before { transform: scaleY(1); }
+html.js-motion .tl-item__dot {
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .3s var(--ease-out), transform .35s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 60ms);
+}
+html.js-motion .timeline.is-drawn .tl-item__dot {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 9. 红色护照：已盖章印章弹出 ---------- */
+html.js-motion .pp-item.is-stamped.is-popped .pp-seal {
+  animation: sealPop .45s cubic-bezier(.2, 1.45, .4, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes sealPop {
+  0%   { opacity: 0; transform: rotate(-8deg) scale(.4); }
+  60%  { opacity: 1; transform: rotate(-8deg) scale(1.08); }
+  100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+
+/* ---------- 10. flash 条轻弹入 ---------- */
+html.js-motion .flash { animation: flashIn .32s var(--ease-out) both; }
+@keyframes flashIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 11. 长页滚动进度条（时间线 / 文物详情 / 线路详情） ---------- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9990;
+  pointer-events: none;
+  background: rgba(201, 162, 39, .18);
+}
+.scroll-progress i {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gold-500), var(--gold-300) 55%, var(--red-500));
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* ---------- 12. 站内跳转页面轻淡出（≤ .2s） ---------- */
+html.js-motion body { transition: opacity .18s var(--ease-out); }
+html.js-motion body.is-leaving { opacity: 0; }
+html.js-motion main,
+html.js-motion .footer { transition: transform .18s var(--ease-out); }
+html.js-motion body.is-leaving main,
+html.js-motion body.is-leaving .footer { transform: translateY(-6px); }
+
+/* ---------- 13. reduced-motion：以上动效全部关闭，终态可见 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion .nav__seal::after { animation: none; opacity: 0; }
+  html.js-motion .nav__link::after { transition: none; }
+  html.js-motion .btn::after { display: none; }
+  html.js-motion .block-empty,
+  html.js-motion .fp-empty,
+  html.js-motion .chip,
+  html.js-motion .flash { animation: none; }
+  html.js-motion .relic-list.is-entering > .relic { animation: none; }
+  html.js-motion .timeline::before { transform: none; transition: none; }
+  html.js-motion .tl-item__dot { opacity: 1; transform: none; transition: none; }
+  html.js-motion .pp-item.is-stamped.is-popped .pp-seal { animation: none; }
+  html.js-motion body,
+  html.js-motion main,
+  html.js-motion .footer { transition: none; }
+  html.js-motion body.is-leaving { opacity: 1; }
+  html.js-motion body.is-leaving main,
+  html.js-motion body.is-leaving .footer { transform: none; }
+  .lb, .lb.is-on, .lb__fig { transition: none; }
+  .scroll-progress { display: none; }
+}
+
+/* ========== 地图页移动端：筛选面板收成一行摘要（配合 static/js/map-panel.js） ========== */
+/* 桌面宽度：摘要栏不显示（JS 仍会插入节点，这里隐藏） */
+body .map-page .map-panel__bar { display: none; }
+
+@media (max-width: 900px) {
+  body .map-page .map-panel__bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--sp-3); min-height: 48px;
+  }
+  body .map-page .map-panel__summary {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 13px; line-height: 1.4; letter-spacing: .02em;
+    color: rgba(243, 234, 218, .92);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  body .map-page .map-panel__toggle {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; min-width: 44px; padding: 0 var(--sp-4);
+    font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em;
+    color: #2A1E05; background: var(--gold-500);
+    border: 1px solid var(--gold-500); border-radius: var(--r-sm);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  body .map-page .map-panel__toggle:hover { background: var(--gold-300); border-color: var(--gold-300); }
+  body .map-page .map-panel__toggle:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; }
+  body .map-page .map-panel__toggle-caret { font-size: 11px; line-height: 1; }
+
+  /* 收起态：面板只剩摘要栏，筛选/统计/图例/计划按钮隐藏 */
+  body:not(.home) .map-page .map-panel.is-collapsed {
+    padding: 8px 16px; gap: 0;
+    border-bottom: 1px solid rgba(232, 206, 121, .45);
+  }
+  body .map-page .map-panel.is-collapsed > :not(.map-panel__bar) { display: none; }
+
+  /* 收起后地图撑起首屏：屏高 − 导航(~100) − 摘要栏(~65) */
+  body .map-page.is-panel-collapsed .map-stage { height: calc(100vh - 170px); min-height: 60vh; }
+  body .map-page.is-panel-collapsed .map-stage__canvas { height: 100%; }
+
+  /* 展开态：地图回到 62vh，向下滚动可见 */
+  body .map-page:not(.is-panel-collapsed) .map-stage { height: 62vh; min-height: 420px; }
+  body .map-page:not(.is-panel-collapsed) .map-stage__canvas { height: 100%; }
+}
+
+/* ========== 搜索关键词高亮（common/search.py 的 hl 过滤器输出 <mark>） ========== */
+mark {
+  background: var(--gold-300);
+  color: #2A1E05;
+  padding: 0 .18em;
+  border-radius: 2px;
+  font-weight: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ========== 足迹海报：按钮 + 预览弹层（static/js/poster.js） ========== */
+.fp-stats__poster { margin-left: var(--sp-3); align-self: center; }
+@media (max-width: 980px) {
+  .fp-stats__poster { margin: var(--sp-3) 0 0; width: 100%; }
+}
+html.poster-open, html.poster-open body { overflow: hidden; }
+.poster-modal {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sp-4);
+}
+.poster-modal[hidden] { display: none; }
+.poster-modal__backdrop {
+  position: absolute; inset: 0; background: rgba(20, 10, 9, .78);
+  opacity: 0; transition: opacity .18s var(--ease-out);
+}
+.poster-modal.is-on .poster-modal__backdrop { opacity: 1; }
+.poster-modal__panel {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column;
+  width: min(560px, 100%); max-height: 100%;
+  background: var(--paper-2); border: 1px solid var(--line);
+  border-top: 3px solid var(--red-700);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+  opacity: 0; transform: translateY(10px);
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out);
+}
+.poster-modal.is-on .poster-modal__panel { opacity: 1; transform: none; }
+.poster-modal__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line);
+}
+.poster-modal__title { margin: 0; font-family: var(--font-serif); font-size: var(--fs-5); color: var(--ink); }
+.poster-modal__close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-right: -8px;
+  font-size: 26px; line-height: 1; color: var(--ink-2);
+  background: transparent; border: 1px solid transparent; border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.poster-modal__close:hover { color: var(--red-700); border-color: var(--line); }
+.poster-modal__close:focus-visible { outline: 2px solid var(--red-600); outline-offset: 2px; }
+.poster-modal__stage { padding: var(--sp-4); overflow: auto; background: var(--paper); }
+.poster-modal__img {
+  display: block; width: 100%; max-width: 360px; margin: 0 auto; height: auto;
+  border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(20, 10, 9, .18);
+}
+.poster-modal__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-top: 1px solid var(--line);
+}
+.poster-modal__hint { margin: 0; font-size: var(--fs-1); color: var(--ink-3); }
+.poster-modal__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+@media (max-width: 520px) {
+  .poster-modal { padding: 0; }
+  .poster-modal__panel { width: 100%; height: 100%; max-height: none; border-left: 0; border-right: 0; border-bottom: 0; }
+  .poster-modal__stage { flex: 1 1 auto; padding: var(--sp-3); display: flex; align-items: center; justify-content: center; }
+  .poster-modal__img { max-width: min(360px, 100%); max-height: 100%; object-fit: contain; }
+  .poster-modal__foot { padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .poster-modal__actions { width: 100%; }
+  .poster-modal__actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-modal__backdrop, .poster-modal__panel { transition: none; }
+}
+
+/* 窄屏（≤420px）导航收紧：375px 下 6 个链接 + 登录按钮要能完整放进一行，
+   不再依赖横向滚动，避免「登录」被行尾裁掉一半。管理员多一项「管理与统计」时仍可横向滑动。 */
+@media (max-width: 420px) {
+  .nav__inner { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .nav__links { gap: 2px; }
+  .nav__link {
+    font-size: 12px;
+    letter-spacing: 0;
+    min-width: 40px;
+    padding: 0 1px;
+  }
+  .nav__links .btn--sm {
+    min-width: 44px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}

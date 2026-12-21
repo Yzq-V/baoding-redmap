@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}注册 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('auth.static', filename='auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="auth">
+    <div class="auth__side">
+      <div class="auth__eyebrow">Sign up</div>
+      <h1 class="auth__title">注册</h1>
+      <p class="auth__lead">建一个账号，就能把去过的革命旧址记下来：日期、照片、几句话，慢慢攒成你自己的红色足迹地图。</p>
+      <div class="auth__quote">
+        <p>“一个没有英雄的民族是不幸的。”</p>
+        <span>—— 狼牙山五勇士陈列馆</span>
+      </div>
+    </div>
+
+    <form class="auth__form" method="post" action="{{ url_for('auth.register') }}" novalidate>
+      <div class="field">
+        <label for="username">用户名</label>
+        <input class="input" id="username" name="username" value="{{ username }}" required autofocus
+               autocomplete="username" placeholder="3~20 位，中文/字母/数字/下划线">
+      </div>
+
+      <div class="field">
+        <label for="password">密码</label>
+        <input class="input" id="password" name="password" type="password" required
+               autocomplete="new-password" placeholder="至少 8 位，需含字母和数字"
+               aria-describedby="pwHint">
+        <div class="pw" id="pwBox" hidden>
+          <div class="pw__bar"><i id="pwBar"></i></div>
+          <span class="pw__text" id="pwText"></span>
+        </div>
+        <p class="field__hint" id="pwHint">至少 8 位；字母与数字都要有；不要用 12345678、password 这类常见密码，也不要含用户名。</p>
+      </div>
+
+      <div class="field">
+        <label for="password2">确认密码</label>
+        <input class="input" id="password2" name="password2" type="password" required
+               autocomplete="new-password" placeholder="再输入一次">
+      </div>
+
+      <div class="field">
+        <label for="captcha">验证码</label>
+        <div class="captcha">
+          <input class="input" id="captcha" name="captcha" required autocomplete="off"
+                 maxlength="4" inputmode="text" placeholder="输入右侧 4 位字符">
+          <img class="captcha__img" id="captchaImg" src="{{ url_for('auth.captcha_image') }}"
+               alt="点击换一张" title="看不清？点击换一张" width="128" height="46">
+        </div>
+        <p class="field__hint">看不清就点图片换一张，5 分钟内有效。</p>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit">注册并登录</button>
+      <p class="auth__alt">已经有账号了？<a href="{{ url_for('auth.login') }}">直接登录</a></p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  'use strict';
+
+  // 验证码：点击换一张（加时间戳避免浏览器缓存）
+  var img = document.getElementById('captchaImg');
+  if (img) {
+    img.addEventListener('click', function () {
+      img.src = img.getAttribute('src').split('?')[0] + '?t=' + Date.now();
+    });
+  }
+
+  // 密码强度实时提示
+  var pwd = document.getElementById('password');
+  var box = document.getElementById('pwBox');
+  var bar = document.getElementById('pwBar');
+  var txt = document.getElementById('pwText');
+  var LEVELS = ['太短', '偏弱', '一般', '较好', '很强'];
+  var COLORS = ['#A32024', '#A32024', '#C9A227', '#3F6B4A', '#2F6B4F'];
+
+  function score(v) {
+    if (!v) return 0;
+    var s = 0;
+    if (v.length >= 8) s++;
+    if (v.length >= 12) s++;
+    var kinds = 0;
+    if (/[a-z]/.test(v)) kinds++;
+    if (/[A-Z]/.test(v)) kinds++;
+    if (/\d/.test(v)) kinds++;
+    if (/[^A-Za-z0-9]/.test(v)) kinds++;
+    if (kinds >= 2) s++;
+    if (kinds >= 3) s++;
+    return Math.min(s, 4);
+  }
+
+  function update() {
+    var v = pwd.value;
+    if (!v) { box.hidden = true; return; }
+    box.hidden = false;
+    var s = score(v);
+    bar.style.width = (s / 4 * 100) + '%';
+    bar.style.background = COLORS[s];
+    var note = LEVELS[s];
+    if (v.length < 8) note = '还差 ' + (8 - v.length) + ' 位';
+    else if (!/[A-Za-z]/.test(v) || !/\d/.test(v)) note = '要同时含字母和数字';
+    txt.textContent = note;
+    txt.style.color = s >= 2 ? 'var(--ink-2)' : 'var(--red-600)';
+  }
+
+  if (pwd) {
+    pwd.addEventListener('input', update);
+    update();
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}我的足迹 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('footprint.static', filename='footprint.css') }}">
+{% endblock %}
+
+{% macro checkin_card(c) %}
+<article class="tl-item">
+  <div class="tl-item__dot"></div>
+  <div class="tl-item__date">
+    <b>{{ c.visit_date.strftime('%d') }}</b>
+    <span>{{ c.visit_date.strftime('%Y-%m') }}</span>
+  </div>
+  <div class="tl-item__body">
+    <h3 class="tl-item__title">
+      <a href="{{ url_for('browse.site_detail', site_id=c.site_id) }}">{{ c.site.name if c.site else '（文物已删除）' }}</a>
+    </h3>
+    <div class="tl-item__meta">
+      {% if c.site %}<span>{{ c.site.county }}</span><i></i><span>{{ c.site.category }}</span><i></i>{% endif %}
+      <span>{{ c.visit_date.isoformat() }}</span>
+    </div>
+    {% if c.note %}<p class="tl-item__note">{{ c.note }}</p>{% endif %}
+    {% if c.photo_path %}
+    <a class="tl-item__photo" href="{{ url_for('static', filename=c.photo_path) }}" target="_blank">
+      <img src="{{ url_for('static', filename=c.photo_path) }}" alt="打卡照片" loading="lazy"
+           data-lb="{{ url_for('static', filename=c.photo_path) }}"
+           data-lb-caption="{{ c.site.name if c.site else '打卡照片' }} · {{ c.visit_date }}">
+    </a>
+    {% endif %}
+  </div>
+  <form class="tl-item__del" method="post"
+        action="{{ url_for('footprint.delete', checkin_id=c.id) }}"
+        onsubmit="return confirm('删除这条打卡记录？删除后不能恢复。');">
+    <button class="btn btn--ghost btn--sm" type="submit">删除</button>
+  </form>
+</article>
+{% endmacro %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__eyebrow">My Footprints</div>
+    <h1>我的足迹</h1>
+    <p>按参观日期排成一条路线。走得越多，这条线越长。</p>
+  </div>
+
+  <div class="fp-stats">
+    <div class="fp-stat">
+      <div class="fp-stat__n">{{ stats.checkins }}</div>
+      <div class="fp-stat__l">次打卡</div>
+    </div>
+    <div class="fp-stat">
+      <div class="fp-stat__n">{{ stats.sites }}<span>/{{ total_sites }}</span></div>
+      <div class="fp-stat__l">处文物</div>
+    </div>
+    <div class="fp-stat">
+      <div class="fp-stat__n">{{ stats.counties }}</div>
+      <div class="fp-stat__l">个县区</div>
+    </div>
+    <div class="fp-stat">
+      <div class="fp-stat__n">{{ stats.photos }}</div>
+      <div class="fp-stat__l">张照片</div>
+    </div>
+    <a class="btn btn--primary fp-stats__go" href="{{ url_for('footprint.checkin') }}">+ 新打卡</a>
+    {% if stats.checkins %}
+    <button class="btn btn--gold fp-stats__poster" id="btn-poster" type="button">生成参观海报</button>
+    {% endif %}
+  </div>
+
+  {% if groups %}
+  <div class="timeline">
+    {% for g in groups %}
+    <div class="timeline__month">{{ g.month }}</div>
+    {% for c in g['items'] %}
+    {{ checkin_card(c) }}
+    {% endfor %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if without_coord %}
+  <section class="fp-nocoord" aria-label="暂无坐标的地点">
+    <h2 style="font-size:20px;margin:28px 0 8px">暂无坐标的地点</h2>
+    <p style="font-size:13px;color:var(--ink-3);margin:0 0 12px">以下去过的文物暂未采集到地图坐标，没有画进上面的时间轴路线，先列在这里。</p>
+    {% for c in without_coord %}
+    {{ checkin_card(c) }}
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if not groups and not without_coord %}
+  <div class="fp-empty">
+    <div class="fp-empty__mark">足迹</div>
+    <p>还没有打卡记录。找一处离你最近的革命旧址，去看看，然后记下来。</p>
+    <a class="btn btn--primary" href="{{ url_for('browse.index') }}">去浏览文物</a>
+    <a class="btn btn--ghost" href="{{ url_for('map.index') }}">在地图上找</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lightbox.js') }}" defer></script>
+{% if stats.checkins %}
+{% set poster_items = [] %}
+{% for g in groups %}{% for c in g['items'] %}{% set _ = poster_items.append(c) %}{% endfor %}{% endfor %}
+{% for c in without_coord %}{% set _ = poster_items.append(c) %}{% endfor %}
+<script type="application/json" id="poster-data">
+{
+  "user": {{ session.get('username', '') | tojson }},
+  "totalSites": {{ total_sites }},
+  "stats": {{ stats | tojson }},
+  "items": [
+  {% for c in poster_items %}
+    {"name": {{ (c.site.name if c.site else '（文物已删除）') | tojson }},
+     "county": {{ (c.site.county if c.site else '') | tojson }},
+     "category": {{ (c.site.category if c.site else '') | tojson }},
+     "date": {{ c.visit_date.isoformat() | tojson }},
+     "note": {{ (c.note or '') | tojson }}}{% if not loop.last %},{% endif %}
+  {% endfor %}
+  ]
+}
+</script>
+<script src="{{ url_for('static', filename='js/poster.js') }}" defer></script>
+{% endif %}
+{% endblock %}

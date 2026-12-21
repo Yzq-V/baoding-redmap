@@ -1,0 +1,5 @@
+{% extends 'errors/_layout.html' %}
+{% block title %}请求方式不支持{% endblock %}
+{% block code %}405{% endblock %}
+{% block heading %}这个操作的方式不对{% endblock %}
+{% block message %}<p>这个地址只能用页面上的按钮来操作，不能直接在地址栏打开。请返回上一页，用页面里的按钮重试。</p>{% endblock %}

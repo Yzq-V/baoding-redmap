@@ -1,0 +1,13 @@
+{% extends 'errors/_layout.html' %}
+{% block title %}文件太大{% endblock %}
+{% block code %}413{% endblock %}
+{% block heading %}这个文件太大了{% endblock %}
+{% block message %}
+<p>上传的照片不能超过 5 MB。手机直出的照片通常在 2–4 MB，一般可以直接传；
+   如果提示超限，用系统相册的「压缩」或截图功能另存一份再试。</p>
+{% endblock %}
+{% block actions %}
+<button type="button" class="linklike" onclick="if (history.length > 1) history.back(); else location.href='{{ url_for('index') }}';">返回上一页</button>
+<span class="dot" aria-hidden="true">·</span>
+<a href="{{ url_for('index') }}">回到首页</a>
+{% endblock %}

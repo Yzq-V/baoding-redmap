@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}{{ cfg.label }}管理 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('admin.index') }}">管理与统计</a><span>/</span><span>{{ cfg.label }}</span>
+  </nav>
+
+  <div class="page-head">
+    <div class="page-head__eyebrow">Admin · {{ pag.total }} rows</div>
+    <h1>{{ cfg.label }}</h1>
+    <p>{{ cfg.desc }}</p>
+  </div>
+
+  <div class="ad-toolbar">
+    <form class="ad-search" method="get" action="{{ url_for('admin.entity_list', entity=entity) }}">
+      <input class="input" type="search" name="q" value="{{ kw }}" placeholder="按名称/县区等搜索">
+      <button class="btn btn--ghost btn--sm" type="submit">搜索</button>
+      {% if kw %}
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('admin.entity_list', entity=entity) }}">清除</a>
+      {% endif %}
+    </form>
+    <a class="btn btn--primary btn--sm" href="{{ url_for('admin.entity_new', entity=entity) }}">+ 新增{{ cfg.label }}</a>
+  </div>
+
+  {% if pag.items %}
+  <div class="ad-tablewrap">
+    <table class="table ad-table">
+      <thead>
+        <tr>
+          {% for key, label in cfg.columns %}<th>{{ label }}</th>{% endfor %}
+          <th class="ad-ops__head">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in pag.items %}
+        <tr>
+          {% for key, label in cfg.columns %}
+          {% set v = row|attr(key) %}
+          <td class="{% if loop.first %}ad-id{% endif %}">{{ v if v is not none else '—' }}</td>
+          {% endfor %}
+          <td class="ad-ops">
+            {% set back = url_for('admin.entity_list', entity=entity, page=pag.page, q=kw) %}
+            <a href="{{ url_for('admin.entity_edit', entity=entity, obj_id=row.id, next=back) }}">编辑</a>
+            <form method="post" action="{{ url_for('admin.entity_delete', entity=entity, obj_id=row.id, next=back) }}"
+                  onsubmit="return confirm('确认删除这一条？删除后不能恢复。');">
+              <button class="ad-ops__del" type="submit">删除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pag.pages > 1 %}
+  <nav class="pager">
+    {% if pag.has_prev %}
+    <a href="{{ url_for('admin.entity_list', entity=entity, page=pag.prev_num, q=kw) }}">← 上一页</a>
+    {% endif %}
+    {% for p in pag.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+      {% if p %}
+        {% if p == pag.page %}<span class="is-current">{{ p }}</span>
+        {% else %}<a href="{{ url_for('admin.entity_list', entity=entity, page=p, q=kw) }}">{{ p }}</a>{% endif %}
+      {% else %}<span>…</span>{% endif %}
+    {% endfor %}
+    {% if pag.has_next %}
+    <a href="{{ url_for('admin.entity_list', entity=entity, page=pag.next_num, q=kw) }}">下一页 →</a>
+    {% endif %}
+    <span style="margin-left:auto">第 {{ pag.page }} / {{ pag.pages }} 页</span>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <p class="ad-empty">没有记录{% if kw %}（关键词「{{ kw }}」）{% endif %}。</p>
+  {% endif %}
+</div>
+{% endblock %}

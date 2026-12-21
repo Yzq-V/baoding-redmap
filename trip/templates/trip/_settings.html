@@ -1,0 +1,91 @@
+{# 参观计划设置字段（工作台 GET 表单与详情页 POST 表单共用）
+   变量：st（settings 或 trip dict，键：origin_key/days/start_time/end_time/pace/mode/scope/only_national/prefer_intro）、
+        origins、paces、include_hidden_markers（详情页 replan 用：让 level/prefer 始终出现在表单里） #}
+<div class="trip-set-grid">
+  <label class="field trip-field">
+    <span class="field__label">从哪里出发</span>
+    <select class="select" name="origin">
+      {% for o in origins %}
+      <option value="{{ o.key }}" {% if o.key == st.origin_key %}selected{% endif %}>{{ o.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field trip-field">
+    <span class="field__label">行程天数</span>
+    <select class="select" name="days">
+      {% for d in [1, 2, 3, 4, 5] %}
+      <option value="{{ d }}" {% if d == st.days|int %}selected{% endif %}>{{ d }} 天</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field trip-field">
+    <span class="field__label">每天出发时间</span>
+    <input class="input" type="time" name="start" value="{{ st.start_time }}" required>
+  </label>
+  <label class="field trip-field">
+    <span class="field__label">每天结束时间</span>
+    <input class="input" type="time" name="end" value="{{ st.end_time }}" required>
+  </label>
+</div>
+
+<fieldset class="trip-fs">
+  <legend class="field__label">节奏</legend>
+  <div class="trip-pace-grid">
+    {% for p in paces %}
+    <label class="trip-pace">
+      <input class="trip-pace__radio" type="radio" name="pace" value="{{ p.key }}" {% if p.key == st.pace %}checked{% endif %}>
+      <span class="trip-pace__body">
+        <b class="trip-pace__label">{{ p.label }}</b>
+        <span class="trip-pace__desc">{{ p.desc }}</span>
+      </span>
+    </label>
+    {% endfor %}
+  </div>
+</fieldset>
+
+<div class="trip-set-row">
+  <fieldset class="trip-fs trip-fs--half">
+    <legend class="field__label">出行方式</legend>
+    <div class="trip-seg">
+      <label class="trip-seg__opt">
+        <input type="radio" name="mode" value="driving" {% if st.mode == 'driving' %}checked{% endif %}>
+        <span>自驾</span>
+      </label>
+      <label class="trip-seg__opt">
+        <input type="radio" name="mode" value="walking" {% if st.mode == 'walking' %}checked{% endif %}>
+        <span>步行</span>
+      </label>
+    </div>
+    <p class="trip-fs__hint">步行只适合城区内串点；跨县区请选自驾。</p>
+  </fieldset>
+  <fieldset class="trip-fs trip-fs--half">
+    <legend class="field__label">候选来源</legend>
+    <div class="trip-seg">
+      <label class="trip-seg__opt">
+        <input type="radio" name="scope" value="global" {% if st.scope != 'candidate' %}checked{% endif %}>
+        <span>全部文物自动选点</span>
+      </label>
+      <label class="trip-seg__opt">
+        <input type="radio" name="scope" value="candidate" {% if st.scope == 'candidate' %}checked{% endif %}>
+        <span>只排候选库</span>
+      </label>
+    </div>
+    <p class="trip-fs__hint">「只排候选库」只从你选的点里排；「全部文物」会从全部可定位文物里自动挑。</p>
+  </fieldset>
+</div>
+
+<div class="trip-checks">
+  {% if include_hidden_markers is defined and include_hidden_markers %}
+  {# 详情页 replan：hidden 让字段始终出现在表单里（后端据此判断「出现才更新」） #}
+  <input type="hidden" name="level" value="">
+  <input type="hidden" name="prefer" value="">
+  {% endif %}
+  <label class="trip-check">
+    <input type="checkbox" name="level" value="gj" {% if st.only_national %}checked{% endif %}>
+    <span>只看全国重点</span>
+  </label>
+  <label class="trip-check">
+    <input type="checkbox" name="prefer" value="1" {% if st.prefer_intro %}checked{% endif %}>
+    <span>优先排有简介的</span>
+  </label>
+</div>

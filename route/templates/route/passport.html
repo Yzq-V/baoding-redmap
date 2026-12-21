@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}红色护照 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('lines.static', filename='route.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('lines.index') }}">主题线路</a><span>/</span><span>红色护照</span>
+  </nav>
+
+  <div class="page-head page-head--wide">
+    <div class="page-head__eyebrow">Red Passport</div>
+    <h1>红色护照</h1>
+    <p>走完一条线路，就在护照上盖一枚章。章不是点一下就有的——要真的去打卡，
+       每一站都留下参观日期和感想。</p>
+  </div>
+
+  {% if not logged_in %}
+  <div class="pp-login">
+    <p>护照和你的打卡记录绑定。登录之后才能看到进度。</p>
+    <a class="btn btn--primary" href="{{ url_for('auth.login', next=url_for('lines.passport')) }}">登录</a>
+  </div>
+  {% else %}
+  <div class="pp-summary">
+    <div class="pp-summary__n">{{ finished }}<span>/ {{ total }}</span></div>
+    <div class="pp-summary__t">
+      {% if finished == 0 %}还没有集齐的线路，从第一条开始吧。
+      {% elif finished == total %}六条线路全部走完。这份护照可以拿去现场讲了。
+      {% else %}已集齐 {{ finished }} 条，还有 {{ total - finished }} 条在路上。{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="pp-grid">
+    {% for s in stamps %}
+    <div class="pp-item{% if s.finished %} is-stamped{% endif %}">
+      <div class="pp-seal">
+        {% if s.finished %}
+        <span class="pp-seal__main">集齐</span>
+        <span class="pp-seal__sub">Route {{ s.line.no }}</span>
+        {% else %}
+        <span class="pp-seal__pct">{{ s.done }}<i>/{{ s.count }}</i></span>
+        <span class="pp-seal__sub">未集齐</span>
+        {% endif %}
+      </div>
+
+      <div class="pp-info">
+        <div class="pp-info__no">Route {{ s.line.no }} · {{ s.line.theme }}</div>
+        <h2><a href="{{ url_for('lines.line_detail', key=s.line.key) }}">{{ s.line.title }}</a></h2>
+        <p>{{ s.line.subtitle }}</p>
+
+        {% if not s.finished %}
+        <div class="pp-bar"><i style="width: {{ (s.done / s.count * 100) | round(1) }}%"></i></div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="rt-note">
+    <h3>印章怎么算</h3>
+    <p>一条线路的所有站点都在你的打卡记录里，才算集齐。集章不需要新建数据表——
+       完全由「我的足迹」里的打卡记录实时推导，删掉一条打卡，章就会消失。
+       这是刻意的设计：章证明的是真的去过。</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,235 @@
+/* ============================================================
+   保定红色足迹地图 · 设计令牌（v2 · 红金党性风）
+   设计立场：党旗红为骨，陈年金为筋，宣纸为底。
+   不是"党建红金模板"——不用渐变金字、不用发光、不用粒子。
+   红是大面积底色与标题，金只做 1px 线与小面积点睛。
+   ============================================================ */
+
+:root {
+  /* ---------- 红：党旗红体系 ---------- */
+  --red-900: #4E0B0D;   /* 最深，压边、页脚 */
+  --red-800: #6B1215;   /* 深红，hover、次级标题 */
+  --red-700: #8C1A1D;   /* 主红，大面积色块 */
+  --red-600: #A32024;   /* 亮红，按钮常态 */
+  --red-500: #C8102E;   /* 强调红，印章、当前项、数据高亮 */
+  --red-300: #E8B4B0;   /* 浅红，标签底 */
+  --red-100: #F7E8E4;   /* 极浅红，区块底 */
+
+  /* ---------- 金：陈年赤金体系 ---------- */
+  --gold-700: #7A5E18;  /* 暗金，正文中的强调 */
+  --gold-600: #9C7B22;
+  --gold-500: #C9A227;  /* 主金，1px 线、编号、边框 */
+  --gold-400: #D9B84A;
+  --gold-300: #E8CE79;  /* 浅金，深底上的文字 */
+  --gold-100: #F6EED6;  /* 极浅金，区块底 */
+
+  /* ---------- 纸与墨 ---------- */
+  --paper:     #F7F2E7;  /* 宣纸底（主背景） */
+  --paper-2:   #FDFBF5;  /* 卡片、浮层 */
+  --paper-3:   #EFE6D2;  /* 次级区块、表格斑马 */
+  --ink:       #1C1A17;  /* 正文墨 */
+  --ink-2:     #4A443C;  /* 次级文字 */
+  --ink-3:     #675F54;  /* 说明文字、时间（在 paper-3 上对比度 5.1:1） */
+  --line:      #DCCFB4;  /* 常规分隔线 */
+  --line-2:    #C4B492;  /* 强调分隔线 */
+
+  /* ---------- 深底（首屏 / 地图页） ---------- */
+  --dark:      #140A09;  /* 近黑红，首屏底 */
+  --dark-2:    #22100F;  /* 深底上的卡片 */
+  --dark-3:    #341615;  /* 深底上的分隔 */
+  --on-dark:   #F3EADA;  /* 深底上的主文字 */
+  --on-dark-2: #B9A98F;  /* 深底上的次级文字 */
+
+  /* ---------- 语义色 ---------- */
+  --ok:    #3F6B4A;
+  --warn:  #A8721C;
+  --err:   #A32024;
+
+  /* ---------- 字体 ---------- */
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", "STSong", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC",
+               "MiSans", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  /* ---------- 字号阶梯（8 级） ---------- */
+  --fs-1: 11px;   /* 角标、编号 */
+  --fs-2: 12px;   /* 辅助说明 */
+  --fs-3: 14px;   /* 小字正文 */
+  --fs-4: 16px;   /* 正文基准 */
+  --fs-5: 20px;   /* 小标题 */
+  --fs-6: 28px;   /* 区块标题 */
+  --fs-7: 44px;   /* 页面标题 */
+  --fs-8: clamp(42px, 6.4vw, 88px);  /* 首屏巨幅 */
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+  --sp-9: 96px; --sp-10: 128px;
+
+  /* ---------- 版心 ---------- */
+  --w-max: 1240px;
+  --w-text: 720px;
+  --w-wide: 1440px;
+  --pad-x: clamp(20px, 5vw, 64px);
+
+  /* ---------- 边框与阴影 ---------- */
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --bw: 1px;
+  /* 纪律：不靠 box-shadow 撑层次，靠 1px 描边与底色差 */
+  --shadow-1: 0 1px 0 rgba(28, 26, 23, .04);
+  --shadow-2: 0 2px 12px rgba(28, 26, 23, .06);
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-1: 160ms;
+  --dur-2: 280ms;
+  --dur-3: 520ms;
+  --dur-4: 900ms;
+
+  /* ---------- 地图 ---------- */
+  --map-bg: #1A1210;
+  --map-marker: #C8102E;
+  --map-marker-gold: #C9A227;
+  --map-line: rgba(201, 162, 39, .28);
+
+  /* ---------- 层级 ---------- */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-nav: 200;
+  --z-modal: 500;
+  --z-toast: 600;
+}
+
+/* ============================================================
+   基础重置
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-4);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+
+a { color: var(--red-700); text-decoration: none; }
+a:hover { color: var(--red-500); }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  color: var(--ink);
+  margin: 0;
+}
+
+p { margin: 0 0 var(--sp-4); }
+
+/* ============================================================
+   通用工具类
+   ============================================================ */
+.wrap { max-width: var(--w-max); margin: 0 auto; padding: 0 var(--pad-x); }
+.wrap-wide { max-width: var(--w-wide); margin: 0 auto; padding: 0 var(--pad-x); }
+.wrap-text { max-width: var(--w-text); margin: 0 auto; padding: 0 var(--pad-x); }
+
+/* 金色 1px 分隔线（带两端渐隐） */
+.rule-gold {
+  height: 1px; border: 0; margin: var(--sp-7) 0;
+  background: linear-gradient(90deg, transparent, var(--gold-500), transparent);
+  opacity: .5;
+}
+
+/* 红色短竖线（标题前的党旗红标记） */
+.rule-mark {
+  display: inline-block; width: 3px; height: 1em;
+  background: var(--red-500); vertical-align: -.12em;
+  margin-right: var(--sp-3);
+}
+
+/* 角标 / 编号 */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-1);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+
+/* 文献编号（等宽） */
+.code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-2);
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+
+/* ============================================================
+   渐进增强：入场动画只在脚本接管后（html.js-motion）才隐藏元素；
+   无 JS / 脚本失败时 .reveal 保持默认可见。
+   ============================================================ */
+.reveal { opacity: 1; transform: none; }
+
+html.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+html.js-motion .reveal.in,
+html.js-motion .reveal.is-in { opacity: 1; transform: none; }
+/* 动画结束后由 motion.js 落定，避免过渡被打断时停在中间态；
+   落定后仍保留短过渡，让卡片的 hover 抬升等交互继续有过渡（第二轮） */
+html.js-motion .reveal.is-settled {
+  opacity: 1; transform: none;
+  transition: opacity var(--dur-2) var(--ease-out), transform .35s var(--ease-out);
+}
+
+/* ============================================================
+   键盘可访问性：跳过导航链接 + 统一焦点环
+   ============================================================ */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: -80px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--red-700);
+  color: #fff;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: .04em;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  transition: top var(--dur-1) var(--ease-out);
+}
+.skip-link:focus,
+.skip-link:focus-visible { top: 12px; color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--red-600);
+  outline-offset: 2px;
+}
+/* 深色导航 / 页脚上用浅金色焦点环 */
+body:not(.home) .nav :focus-visible,
+.footer :focus-visible { outline-color: var(--gold-300); }
+
+main:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal,
+  html.js-motion .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .skip-link { transition: none; }
+}

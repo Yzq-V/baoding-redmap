@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}红迹长卷 · 从 1931 到 1949 的保定红色历史 · 保定红色足迹{% endblock %}
+{% block bodyclass %}scroll-page{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('scroll.static', filename='scroll.css') }}">
+{% endblock %}
+
+{% block content %}
+{# 顶部阅读进度条：样式复用 site.css 的 .scroll-progress，由 scroll.js 更新 #}
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
+
+{# ========== 首屏：卷首 ========== #}
+<section class="sc-hero" aria-labelledby="sc-hero-title">
+  <div class="sc-hero__inner">
+    <div class="sc-hero__grid">
+      <div class="sc-hero__copy">
+        <p class="sc-hero__eyebrow">
+          <span class="sc-hero__rule" aria-hidden="true"></span>保定红色足迹 · 滚动叙事长卷
+        </p>
+        <h1 class="sc-hero__title" id="sc-hero-title">红迹长卷</h1>
+        <p class="sc-hero__sub">从 1931 到 1949，一条线读懂保定红色历史</p>
+        <p class="sc-hero__lead">
+          十八年烽火岁月，二十七个历史节点。沿着时间往下走，每一段史事都能落回保定的一处革命文物——它们至今仍在，等你去看。
+        </p>
+        <div class="sc-hero__actions">
+          <a class="btn sc-btn-gold" href="#sc-chapters">展开长卷 <span aria-hidden="true">↓</span></a>
+          <a class="btn sc-btn-ghost" href="{{ url_for('lines.timeline') }}">按时间线速览</a>
+        </div>
+      </div>
+
+      <aside class="sc-hero__panel" aria-label="长卷数据概览">
+        <p class="sc-hero__panel-kicker">卷首一览</p>
+        <dl class="sc-hero__stats">
+          <div class="sc-hero__stat">
+            <dt>历史事件</dt>
+            <dd><b data-count="{{ stats.events }}">{{ stats.events }}</b><span>件</span></dd>
+          </div>
+          <div class="sc-hero__stat">
+            <dt>收录文物</dt>
+            <dd><b data-count="{{ stats.sites }}">{{ stats.sites }}</b><span>处</span></dd>
+          </div>
+          <div class="sc-hero__stat">
+            <dt>覆盖县区</dt>
+            <dd><b data-count="{{ stats.counties }}">{{ stats.counties }}</b><span>个</span></dd>
+          </div>
+          <div class="sc-hero__stat">
+            <dt>年份章节</dt>
+            <dd><b data-count="{{ stats.years }}">{{ stats.years }}</b><span>章</span></dd>
+          </div>
+        </dl>
+        <p class="sc-hero__panel-foot">
+          长卷直接串联 {{ stats.related_sites }} 处不可移动革命文物<br>
+          数据来自河北省文物局名录与公开史料，逐条标注出处
+        </p>
+      </aside>
+    </div>
+
+    <a class="sc-hero__scroll" href="#sc-chapters">
+      <span>向下滚动，展开长卷</span>
+      <i aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+
+{# ========== 正文：纸色长卷 ========== #}
+<div class="wrap sc-sheet" id="sc-chapters">
+
+  {# 进度条：当前用户已打卡 X / 106，同时给出全站点亮数 #}
+  <section class="sc-progress-card sc-anim" aria-labelledby="sc-footprint-title">
+    <div class="sc-progress-card__head">
+      <div>
+        <p class="eyebrow">我的长卷足迹</p>
+        <h2 class="sc-progress-card__title" id="sc-footprint-title">把足迹写进长卷</h2>
+      </div>
+      {% if logged_in %}
+      <p class="sc-who"><span class="sc-who__seal" aria-hidden="true">印</span>{{ username }} 的长卷</p>
+      {% else %}
+      <p class="sc-who">未登录 · 足迹暂未记录</p>
+      {% endif %}
+    </div>
+
+    <div class="sc-progress-row">
+      <div class="sc-bar" role="progressbar" aria-label="我的打卡进度"
+           aria-valuemin="0" aria-valuemax="{{ total_sites }}" aria-valuenow="{{ my_count }}"
+           aria-valuetext="已打卡 {{ my_count }} 处，共 {{ total_sites }} 处">
+        <i style="width: {{ my_pct }}%"></i>
+      </div>
+      <p class="sc-progress-num"><b>{{ my_count }}</b><span> / {{ total_sites }} 处已打卡</span></p>
+    </div>
+
+    <div class="sc-progress-foot">
+      <span>全站已点亮 <b>{{ global_lit }}</b> / {{ total_sites }} 处</span>
+      <span class="sc-progress-foot__dot" aria-hidden="true">·</span>
+      <span>长卷关联文物 {{ stats.related_sites }} 处</span>
+      {% if logged_in %}
+      <a class="sc-link" href="{{ url_for('footprint.index') }}">查看我的足迹 <span aria-hidden="true">→</span></a>
+      {% else %}
+      <a class="sc-link" href="{{ url_for('auth.login', next=url_for('scroll.index')) }}">登录后点亮长卷 <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </div>
+  </section>
+
+  {# 年份刻度导航：≥1280px 固定在页面右侧；更窄时变横向吸顶条 #}
+  <nav class="sc-rail" aria-label="年份快捷导航">
+    <p class="sc-rail__title" aria-hidden="true">年份</p>
+    <ol class="sc-rail__list">
+      {% for ch in chapters %}
+      <li>
+        <a class="sc-rail__link{% if focus_year == ch.year %} is-active{% endif %}"
+           href="#year-{{ ch.year }}" data-year="{{ ch.year }}"
+           {% if focus_year == ch.year %}aria-current="location"{% endif %}>
+          <span class="sc-rail__dot" aria-hidden="true"></span>
+          <span class="sc-rail__yr">{{ ch.year }}</span>
+          <span class="sc-rail__n" aria-hidden="true">{{ ch.num }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="sc-rail__now" aria-hidden="true">当前<b id="scRailNow">{{ focus_year or chapters[0].year }}</b></p>
+  </nav>
+
+  {# 年份分章 + 事件时间轴 #}
+  <div class="sc-chapters">
+    {% for ch in chapters %}
+    <section class="sc-chapter{% if focus_year == ch.year %} is-focus{% endif %}"
+             id="year-{{ ch.year }}" data-year="{{ ch.year }}"
+             aria-labelledby="year-{{ ch.year }}-title">
+      <header class="sc-chapter__head sc-anim">
+        <p class="sc-chapter__kicker">
+          <span class="sc-chapter__no">{{ '%02d'|format(ch.index) }}</span>
+          <span class="sc-chapter__of">/ {{ '%02d'|format(chapters|length) }} 章</span>
+          {% if focus_year == ch.year %}<span class="sc-chapter__pin">已定位</span>{% endif %}
+        </p>
+        <h2 class="sc-chapter__year" id="year-{{ ch.year }}-title">
+          <span class="sc-chapter__year-num">{{ ch.year }}</span>
+          <span class="sc-chapter__year-meta">{{ ch.num }} 件史事{% if ch.site_total %} · {{ ch.site_total }} 处关联文物{% endif %}{% if ch.visited_total %} · 已点亮 {{ ch.visited_total }} 处{% endif %}</span>
+        </h2>
+      </header>
+
+      <ol class="sc-events">
+        {% for ev in ch.events %}
+        <li class="sc-event sc-anim{% if ev.sites and ev.visited_total == ev.sites|length %} is-lit{% endif %}">
+          <article class="sc-event__card" aria-labelledby="ev-{{ ev.seq }}-title">
+            <div class="sc-event__meta">
+              <span class="sc-event__no" aria-hidden="true">NO. {{ '%02d'|format(ev.seq) }}</span>
+              <time class="sc-event__date" datetime="{{ ev.date }}">{{ ev.date_text }}</time>
+              {% if ev.county %}<span class="tag tag--ink">{{ ev.county }}</span>{% endif %}
+            </div>
+
+            <h3 class="sc-event__title" id="ev-{{ ev.seq }}-title">{{ ev.title }}</h3>
+            <p class="sc-event__summary">{{ ev.summary }}</p>
+
+            {% if ev.sites %}
+            <div class="sc-event__sites">
+              <p class="sc-event__sites-label">关联文物 <span>{{ ev.sites|length }} 处</span>{% if ev.visited_total %}<span class="sc-event__sites-lit">已点亮 {{ ev.visited_total }} 处</span>{% endif %}</p>
+              <ul class="sc-sites">
+                {% for s in ev.sites %}
+                <li>
+                  <a class="sc-site{% if s.visited %} is-visited{% endif %}" href="{{ s.url }}">
+                    <span class="sc-site__top">
+                      {% if s.level_short %}
+                      <span class="badge-level{% if s.level_short == '全国重点' %} badge-level--gj{% elif s.level_short == '省级' %} badge-level--sj{% endif %}">{{ s.level_short }}</span>
+                      {% endif %}
+                      {% if s.visited %}<span class="sc-site__lit"><span class="sc-site__tick" aria-hidden="true">✓</span>已点亮</span>{% endif %}
+                    </span>
+                    <span class="sc-site__name">{{ s.name }}</span>
+                    <span class="sc-site__foot">
+                      <span class="sc-site__county">{{ s.county }}</span>
+                      <span class="sc-site__go" aria-hidden="true">查看文物 →</span>
+                    </span>
+                  </a>
+                </li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% else %}
+            <p class="sc-event__nosites">
+              <span class="sc-event__nosites-mark" aria-hidden="true">◇</span>
+              本事件暂无直接对应的收录文物，可到 <a href="{{ url_for('browse.index') }}">浏览查找</a> 里继续寻访。
+            </p>
+            {% endif %}
+
+            {% if ev.source_url %}
+            <p class="sc-event__src">
+              <span class="sc-event__src-label">出处</span>{% if ev.source_note %}{{ ev.source_note }} · {% endif %}<a href="{{ ev.source_url }}" target="_blank" rel="noopener noreferrer">查看原文<span class="sc-sr">（新窗口打开）</span><span aria-hidden="true"> ↗</span></a>
+            </p>
+            {% endif %}
+          </article>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
+
+  {# 卷尾 CTA #}
+  <section class="sc-cta sc-anim" aria-labelledby="sc-cta-title">
+    <p class="sc-cta__eyebrow">长卷读至卷尾</p>
+    <h2 class="sc-cta__title" id="sc-cta-title">把足迹写进长卷</h2>
+    <p class="sc-cta__lead">
+      长卷读到尽头，寻访才刚刚开始。挑一处离你最近的文物出发，打卡之后，它会在长卷里被点亮。
+    </p>
+    <div class="sc-cta__actions">
+      {% if logged_in %}
+      <a class="btn sc-btn-gold" href="{{ url_for('footprint.index') }}">查看我的足迹</a>
+      {% else %}
+      <a class="btn sc-btn-gold" href="{{ url_for('auth.login', next=url_for('scroll.index')) }}">登录并点亮长卷</a>
+      {% endif %}
+      <a class="btn sc-btn-ghost" href="{{ url_for('trip.index') }}">安排一次参观计划</a>
+      <a class="btn sc-btn-ghost" href="{{ url_for('browse.index') }}">浏览全部文物</a>
+    </div>
+    <p class="sc-cta__foot">
+      想按路线走？也可以看看 <a href="{{ url_for('lines.index') }}">主题线路</a> 与 <a href="{{ url_for('lines.timeline') }}">完整时间线</a>。
+    </p>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('scroll.static', filename='scroll.js') }}" defer></script>
+{% endblock %}

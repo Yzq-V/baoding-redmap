@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}1931—1949 保定红色历史时间线 · 保定红色足迹地图{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('lines.static', filename='route.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+
+    <nav class="crumb">
+      <a href="{{ url_for('lines.index') }}">主题线路</a><span>/</span>时间线
+    </nav>
+
+    <div class="page-head">
+      <p class="eyebrow">1931 — 1949</p>
+      <h1>保定红色历史时间线</h1>
+      <p class="page-lead">
+        从 1931 年红二十四军在阜平建立华北第一个县级苏维埃，到 1949 年党中央从西柏坡进京，
+        十八年里发生在保定的 {{ total }} 件事，按日期排在下面。
+        每条都标注了来源；能和文物对上的，可以直接点进去看那一处。
+      </p>
+    </div>
+
+    <div class="rt-tabs">
+      <a class="rt-tab" href="{{ url_for('lines.index') }}">按线路看</a>
+      <a class="rt-tab is-on" href="{{ url_for('lines.timeline') }}">按时间看</a>
+    </div>
+
+    {% for year, items in groups %}
+    <div class="hist-year">
+      <span class="hist-year__n">{{ year }}</span>
+      <span class="hist-year__c">{{ items|length }} 件</span>
+    </div>
+
+    <ol class="hist-list">
+      {% for e in items %}
+      <li class="hist-ev reveal">
+        <div class="hist-ev__when">
+          <span class="hist-ev__date">{{ e.date_text }}</span>
+          {% if e.county %}<span class="hist-ev__county">{{ e.county }}</span>{% endif %}
+        </div>
+        <div class="hist-ev__body">
+          <h3>{{ e.title }}</h3>
+          <p>{{ e.summary }}</p>
+
+          {% if e.site_names %}
+          <div class="hist-ev__sites">
+            <span class="hist-ev__label">对应文物</span>
+            {% for name in e.site_names %}
+            <a class="tag tag--red" href="{{ url_for('browse.site_detail', site_id=e.site_ids[loop.index0]) }}">{{ name }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if e.line_links %}
+          <div class="hist-ev__sites">
+            <span class="hist-ev__label">所属线路</span>
+            {% for l in e.line_links %}
+            <a class="tag" href="{{ url_for('lines.line_detail', key=l.key) }}">{{ l.title }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="hist-ev__src">
+            来源：{{ e.source_note }}
+            {% if e.source_url and (e.source_url.startswith('http://') or e.source_url.startswith('https://')) %}· <a href="{{ e.source_url }}" target="_blank" rel="noopener noreferrer">原文 ↗</a>{% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+
+    <div class="plan-note">
+      时间线依据河北新闻网《河北党史百年百事》、河北党史网、中国军网、共产党员网等公开资料整理，
+      每条事件单独标注出处。个别史料对同一事件的时间或数字有出入（例如参议会会期、狼牙山战斗兵力），
+      本页择一并在相应条目注明，不拼接不同说法。
+    </div>
+
+  </div>
+</section>
+{% endblock %}

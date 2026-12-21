@@ -1,0 +1,360 @@
+/* ② 地图 —— 左侧筛选面板 + 右侧全幅地图 */
+.map-page {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: calc(100vh - 64px);
+  background: var(--paper);
+}
+
+.map-panel {
+  border-right: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  overflow-y: auto;
+}
+
+.map-panel__eyebrow {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--red-700);
+  font-weight: 600;
+}
+
+.map-panel__title {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  margin: 8px 0 10px;
+  letter-spacing: .02em;
+}
+
+.map-panel__hint {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-3);
+  margin: 0;
+}
+
+.map-panel__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.map-panel__filters .field { margin: 0; }
+.map-panel__filters .btn { margin-top: 4px; }
+
+.map-panel__stat {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+#stat-count {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: var(--red-700);
+  margin-right: 4px;
+}
+
+.map-panel__sep { color: var(--line-2); margin: 0 6px; }
+
+.map-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.map-legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 7px;
+  vertical-align: middle;
+}
+
+.dot--solid { background: var(--red-500); }
+.dot--ring { background: transparent; border: 2px solid var(--gold-500); }
+
+.map-stage { position: relative; min-height: 520px; }
+
+.map-stage__canvas {
+  position: absolute;
+  inset: 0;
+  background: #E8E2D2;
+}
+
+.map-locate {
+  position: absolute;
+  right: 20px;
+  bottom: 24px;
+  z-index: 500;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+.map-locate:hover { border-color: var(--red-700); color: var(--red-700); }
+
+/* ---------- 自定义标记 ---------- */
+.mk { background: none; border: none; }
+
+.mk__dot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red-500);
+  border: 1.5px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, .16);
+  transition: transform .18s var(--ease-out);
+}
+
+.mk--ring .mk__dot {
+  background: rgba(255, 255, 255, .88);
+  border: 2px solid var(--gold-600);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, .14);
+}
+
+.leaflet-marker-icon:hover .mk__dot { transform: scale(1.45); }
+
+/* ---------- 聚合气泡 ---------- */
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large { background: rgba(140, 26, 29, .18); }
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  background: var(--red-700);
+  color: #fff;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  border: 2px solid rgba(255, 255, 255, .8);
+}
+
+/* ---------- 弹窗 ---------- */
+.leaflet-popup-content-wrapper {
+  border-radius: 3px;
+  border-top: 3px solid var(--red-700);
+  box-shadow: 0 4px 18px rgba(28, 26, 23, .18);
+}
+
+.leaflet-popup-content { margin: 16px 18px 14px; font-size: 13px; line-height: 1.6; }
+
+.mp__badges { margin-bottom: 6px; display: flex; gap: 6px; }
+
+.mp__title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.mp__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--ink-3);
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.mp__meta span { white-space: nowrap; }
+
+.mp__addr {
+  color: var(--ink-3);
+  font-size: 12px;
+  margin: 0 0 10px;
+  padding-left: 8px;
+  border-left: 2px solid var(--line-2);
+}
+
+.mp__src {
+  color: var(--ink-3);
+  font-size: 11px;
+  margin: 0 0 10px;
+  opacity: .85;
+}
+
+.mp__go {
+  display: inline-block;
+  color: var(--red-700);
+  border-bottom: 1px solid rgba(140, 26, 29, .35);
+  font-size: 12.5px;
+}
+
+.mp__go:hover { color: var(--red-500); }
+
+/* 瓦片调成旧地图的色感：降饱和、微暖，和红金主题统一 */
+.leaflet-tile-pane {
+  filter: saturate(.40) contrast(1.05) sepia(.30) brightness(1.01);
+}
+
+/* 缩放控件与图例统一成纸质按钮 */
+.leaflet-control-zoom a {
+  background: var(--paper-2) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  font-weight: 500;
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--paper-3) !important;
+  color: var(--red-700) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(253, 251, 245, .82) !important;
+  color: var(--ink-3) !important;
+  font-size: 10.5px !important;
+}
+
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+
+@media (max-width: 900px) {
+  .map-page { grid-template-columns: 1fr; }
+  .map-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 20px 16px;
+    gap: 16px;
+  }
+  .map-panel__filters { flex-direction: row; flex-wrap: wrap; }
+  .map-panel__filters .field { flex: 1 1 30%; min-width: 120px; }
+  .map-panel__filters .btn { flex: 1 1 45%; }
+  .map-stage { height: 62vh; min-height: 420px; }
+  .map-stage__canvas { position: relative; height: 100%; }
+}
+
+/* ---------- 地图侧栏复选框（旧参观计划页样式已迁至 trip/static/trip.css） ---------- */
+.cbx { display: flex; align-items: center; gap: 6px; font-size: var(--fs-3); color: var(--ink-2); }
+.cbx input { accent-color: var(--red-700); }
+
+/* 弹窗底部两个动作并排 */
+.mp__ops {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-top: 2px;
+}
+
+.mp__go--muted {
+  color: var(--ink-3);
+  border-bottom-color: var(--line-2);
+}
+
+.mp__go--muted:hover { color: var(--gold-700); }
+/* 去过的文物：实心金点，与未去过的红点区分 */
+.mk--visited .mk__dot {
+  background: var(--gold-500);
+  border-color: rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, .22);
+}
+
+/* 去过 + 仅到县区：金色空心，避免与「未去过且仅到县区」的白心金边混淆 */
+.mk--visited.mk--ring .mk__dot {
+  background: var(--gold-100);
+  border: 2px solid var(--gold-600);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, .2);
+}
+/* 图例：我已去过（金点） */
+.map-legend .dot--gold {
+  background: var(--gold-500);
+  border: 1.5px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, .22);
+}
+
+/* ---------- 红金主题：地图页侧栏深红化 ---------- */
+body:not(.home) .map-page { background: #4E0B0D; }
+
+body:not(.home) .map-panel {
+  background:
+    linear-gradient(180deg, #5E1013 0%, #4A0B0D 100%);
+  border-right: 1px solid rgba(201, 162, 39, .38);
+  box-shadow: 12px 0 44px rgba(0, 0, 0, .38);
+  color: var(--on-dark);
+}
+body:not(.home) .map-panel__eyebrow { color: var(--gold-400); }
+body:not(.home) .map-panel__title { color: var(--on-dark); }
+body:not(.home) .map-panel__hint { color: rgba(243, 234, 218, .62); }
+body:not(.home) .map-panel__stat { color: rgba(243, 234, 218, .88); }
+body:not(.home) .map-panel__stat b,
+body:not(.home) .map-panel__stat span#stat-count { color: var(--gold-300); }
+body:not(.home) .map-panel__sep { color: rgba(243, 234, 218, .35); }
+
+body:not(.home) .map-panel .field label,
+body:not(.home) .map-panel label { color: rgba(243, 234, 218, .70); }
+body:not(.home) .map-panel .select,
+body:not(.home) .map-panel select,
+body:not(.home) .map-panel input[type="text"],
+body:not(.home) .map-panel input[type="number"] {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(201, 162, 39, .38);
+  color: var(--on-dark);
+}
+body:not(.home) .map-panel select option {
+  background: #FDFBF5;
+  color: #1C1A17;
+}
+body:not(.home) .map-panel .btn--ghost {
+  color: var(--gold-300);
+  border-color: rgba(201, 162, 39, .48);
+  background: transparent;
+}
+body:not(.home) .map-panel .btn--ghost:hover {
+  background: rgba(201, 162, 39, .14);
+  border-color: var(--gold-400);
+}
+body:not(.home) .map-panel .btn--primary {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: #3A0709;
+}
+body:not(.home) .map-panel .btn--primary:hover {
+  background: var(--gold-400);
+  border-color: var(--gold-400);
+}
+body:not(.home) .map-panel hr,
+body:not(.home) .map-panel .map-panel__rule {
+  border-color: rgba(201, 162, 39, .22);
+}
+
+/* 图例文字在深底上要够亮 */
+body:not(.home) .map-panel .map-legend { color: rgba(243, 234, 218, .72); }
+body:not(.home) .map-panel .map-legend .dot--ring { border-color: var(--gold-400); }
+
+@media (max-width: 900px) {
+  body:not(.home) .map-panel {
+    border-right: none;
+    border-bottom: 1px solid rgba(201, 162, 39, .38);
+  }
+}
+
+/* ---------- 地图页侧栏提亮 ---------- */
+body:not(.home) .map-panel {
+  background: linear-gradient(180deg, #9C1F23 0%, #7E1417 100%);
+  border-right-color: rgba(232, 206, 121, .45);
+}
+body:not(.home) .map-page { background: #7E1417; }
+
+/* ---------- 地图筛选：复选框组（只看精确坐标 / 只看我去过的） ---------- */
+.map-checks { display: flex; flex-direction: column; gap: 8px; }
+.map-panel .map-checks .cbx { color: rgba(243, 234, 218, .82); font-size: 13px; }
+.map-panel .map-checks .cbx input { accent-color: var(--gold-500); }

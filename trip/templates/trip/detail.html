@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trip.title }} · 参观计划 · 保定红色足迹地图{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('trip.static', filename='trip.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section trip-page">
+  <div class="wrap">
+
+    <nav class="crumb" aria-label="面包屑">
+      <a href="{{ url_for('trip.index') }}">参观计划</a><span aria-hidden="true">/</span>
+      <a href="{{ url_for('trip.trips') }}">我的行程</a><span aria-hidden="true">/</span>
+      <span aria-current="page">行程详情</span>
+    </nav>
+
+    <div class="page-head trip-head">
+      <p class="eyebrow">TRIP DETAIL</p>
+      <h1>{{ trip.title }}</h1>
+      <div class="trip-head__meta">
+        <span class="tag tag--red">{{ trip.days }} 天</span>
+        <span class="tag tag--gold">{{ trip.pace_label }}</span>
+        <span class="tag">{{ '自驾' if trip.mode == 'driving' else '步行' }}</span>
+        <span class="tag">{{ '只排候选库' if trip.scope == 'candidate' else '全部文物自动选点' }}</span>
+        <span class="tag tag--ink">每天 {{ trip.start_time }}–{{ trip.end_time }}</span>
+        {% if trip.origin_name %}<span class="tag tag--ink">从 {{ trip.origin_name }} 出发</span>{% endif %}
+        {% if trip.only_national %}<span class="tag tag--ink">只看全国重点</span>{% endif %}
+        {% if trip.prefer_intro %}<span class="tag tag--ink">优先有简介</span>{% endif %}
+      </div>
+      <p class="trip-head__time">
+        创建于 {{ trip.created_at.strftime('%Y-%m-%d %H:%M') if trip.created_at and trip.created_at.strftime is defined else (trip.created_at or '—') }}
+        · 最近更新 {{ trip.updated_at.strftime('%Y-%m-%d %H:%M') if trip.updated_at and trip.updated_at.strftime is defined else (trip.updated_at or '—') }}
+      </p>
+
+      <div class="trip-head__actions">
+        {% if plan %}
+        <button type="button" class="btn btn--gold" id="btn-trip-poster" hidden>生成行程海报</button>
+        {% endif %}
+        <a class="btn btn--ghost" href="{{ url_for('trip.index') }}">再规划一份新行程</a>
+      </div>
+    </div>
+
+    {% if error %}
+    <div class="flash flash--warn" role="alert" aria-live="assertive">{{ error }}</div>
+    {% endif %}
+
+    {# ---------- 分享与删除 ---------- #}
+    <div class="trip-panels">
+      <section class="trip-panel trip-share" aria-labelledby="trip-share-title">
+        <h2 class="trip-panel__title" id="trip-share-title"><span class="rule-mark" aria-hidden="true"></span>分享</h2>
+        {% if trip.share_url %}
+        <p class="trip-hint">任何拿到链接的人都可以只读查看这份计划，不会看到编辑或删除入口。</p>
+        <div class="trip-share__row">
+          <label class="trip-sr" for="trip-share-url">分享链接</label>
+          <input class="input trip-share__input" id="trip-share-url" type="text" readonly value="{{ trip.share_url }}">
+          <button type="button" class="btn btn--ghost" data-copy-target="trip-share-url" data-copy-label="复制链接">复制链接</button>
+          <a class="btn btn--ghost" href="{{ url_for('trip.share_view', token=trip.share_token) }}" target="_blank" rel="noopener">打开分享页</a>
+        </div>
+        <form method="post" action="{{ url_for('trip.share', trip_id=trip.trip_id) }}" class="trip-inline-form">
+          <input type="hidden" name="enable" value="0">
+          <button class="btn btn--ghost btn--sm" type="submit">取消分享</button>
+        </form>
+        {% else %}
+        <p class="trip-hint">分享后生成一个公开只读链接，别人无需登录即可查看这份行程。</p>
+        <form method="post" action="{{ url_for('trip.share', trip_id=trip.trip_id) }}" class="trip-inline-form">
+          <input type="hidden" name="enable" value="1">
+          <button class="btn btn--ghost" type="submit">生成分享链接</button>
+        </form>
+        {% endif %}
+      </section>
+
+      <details class="trip-panel trip-danger">
+        <summary class="trip-danger__summary">删除这个行程</summary>
+        <p class="trip-hint">删除后这份行程、候选库与分享链接都会失效，无法恢复。</p>
+        <form method="post" action="{{ url_for('trip.delete', trip_id=trip.trip_id) }}" class="trip-inline-form"
+              onsubmit="return confirm('确定删除这份行程吗？删除后无法恢复。');">
+          <button class="btn btn--ghost trip-danger__btn" type="submit">确认删除</button>
+        </form>
+      </details>
+    </div>
+
+    {# ---------- 计划展示 ---------- #}
+    {% if plan %}
+    {% set result_title = '当前计划' %}
+    {% set result_id = 'trip-result-title' %}
+    {% set suggest_mode = 'post' %}
+    {% set suggest_action = url_for('trip.replan', trip_id=trip.trip_id) %}
+    {% include 'trip/_plan.html' %}
+    {% else %}
+    <div class="block-empty trip-empty">
+      <p class="block-empty__title">这份行程还没有生成计划</p>
+      <p class="block-empty__desc">在下面调整设置后点「保存设置并重新规划」，就会按最新候选库生成分天行程。</p>
+    </div>
+    {% endif %}
+
+    {# ---------- 重排设置 ---------- #}
+    {% set st = {
+      'origin_key': trip.origin_key or 'gov',
+      'days': trip.days,
+      'start_time': trip.start_time,
+      'end_time': trip.end_time,
+      'pace': trip.pace,
+      'mode': trip.mode,
+      'scope': trip.scope,
+      'only_national': trip.only_national,
+      'prefer_intro': trip.prefer_intro
+    } %}
+    <form class="trip-form trip-replan" method="post" action="{{ url_for('trip.replan', trip_id=trip.trip_id) }}">
+      <div class="trip-block">
+        <h2 class="trip-block__title"><span class="rule-mark" aria-hidden="true"></span>调整设置并重新规划</h2>
+        <label class="field trip-field trip-title-field">
+          <span class="field__label">行程名称</span>
+          <input class="input" type="text" name="title" maxlength="100" value="{{ trip.title }}" placeholder="给这份行程起个名字">
+        </label>
+        {% set include_hidden_markers = true %}
+        {% include 'trip/_settings.html' %}
+        <input type="hidden" name="sites" value="{{ sites_param }}">
+        <div class="trip-actions">
+          <button class="btn btn--primary" type="submit">保存设置并重新规划</button>
+          <span class="trip-actions__hint">候选库 {{ candidates|length }} 处 · 只排候选库模式只从候选库里排</span>
+        </div>
+      </div>
+    </form>
+
+    {# ---------- 候选库管理 ---------- #}
+    <section class="trip-block trip-lib" aria-labelledby="trip-lib-title">
+      <h2 class="trip-block__title" id="trip-lib-title">
+        <span class="rule-mark" aria-hidden="true"></span>候选库
+        <span class="trip-block__hint">{{ candidates|length }} 处</span>
+      </h2>
+      {% if trip.scope == 'global' %}
+      <p class="trip-hint">当前是「全部文物自动选点」模式：候选库只在切到「只排候选库」后决定排程范围，不过你仍然可以在这里添加或移除。</p>
+      {% else %}
+      <p class="trip-hint">当前是「只排候选库」模式：排程只会从下面这些点里选；移除后不再参与排程。</p>
+      {% endif %}
+
+      {% if candidates %}
+      <ul class="trip-chips trip-chips--lib">
+        {% for c in candidates %}
+        <li class="trip-chip">
+          <span class="trip-chip__name">{{ c.name }}</span>
+          <span class="trip-chip__meta">{{ c.county }}{% if c.level_short %} · {{ c.level_short }}{% endif %}</span>
+          <span class="tag {{ 'tag--solid' if c.status == 'scheduled' else 'tag--ink' }}">{{ '已排入' if c.status == 'scheduled' else '候补' }}</span>
+          <form method="post" action="{{ url_for('trip.remove_item', trip_id=trip.trip_id, site_id=c.id) }}" class="trip-chip__form">
+            <button type="submit" class="trip-chip__x" aria-label="从候选库移除 {{ c.name }}">×</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="trip-hint trip-lib__empty">候选库还是空的。可以在下面搜索添加，或直接重新规划让系统从全部文物里选点。</p>
+      {% endif %}
+
+      <form class="trip-add" id="trip-add-form" method="post" action="{{ url_for('trip.add_item', trip_id=trip.trip_id) }}"
+            data-sites-url="{{ sites_json_url }}">
+        <label class="field__label" for="trip-add-input">添加文物到候选库</label>
+        <div class="trip-search__row">
+          <input class="input" type="search" id="trip-add-input" name="site_id" inputmode="numeric" autocomplete="off"
+                 placeholder="输入文物名称搜索，或直接填编号" aria-controls="trip-add-results" aria-describedby="trip-add-msg">
+          <button class="btn btn--ghost" type="submit">加入候选库</button>
+        </div>
+        <p class="trip-search__msg" id="trip-add-msg" role="status" aria-live="polite"></p>
+        <ul class="trip-search__results" id="trip-add-results" aria-label="可添加的文物搜索结果" hidden></ul>
+      </form>
+    </section>
+
+  </div>
+</section>
+
+{% if plan %}
+<script type="application/json" id="trip-poster-data">{{ {
+  'trip': {
+    'title': trip.title,
+    'days': trip.days,
+    'pace_label': trip.pace_label,
+    'mode': trip.mode,
+    'origin_name': trip.origin_name,
+    'start_time': trip.start_time,
+    'end_time': trip.end_time,
+    'owner': owner_name or ''
+  },
+  'plan': plan
+} | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('trip.static', filename='trip.js') }}" defer></script>
+{% if plan %}
+<script src="{{ url_for('trip.static', filename='trip-poster.js') }}" defer></script>
+{% endif %}
+{% endblock %}

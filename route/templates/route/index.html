@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}主题线路 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('lines.static', filename='route.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head page-head--wide">
+    <div class="page-head__eyebrow">Thematic Routes</div>
+    <h1>主题线路</h1>
+    <p>{{ site_count }} 处文物散在保定 {{ county_count }} 个县区，一处一处看是名单，串起来才是历史。
+       下面六条线路按史实成段、地理顺路排站序，每条都能在半天到一天内走完。</p>
+  </div>
+
+  <div class="rt-meta">
+    <span>{{ total_lines }} 条线路</span>
+    <span class="rt-meta__sep">·</span>
+    <span>已集齐 <b>{{ total_done }}</b> 条</span>
+    <span class="rt-meta__sep">·</span>
+    <a href="{{ url_for('lines.passport') }}">查看红色护照 →</a>
+  </div>
+
+  <div class="rt-tabs">
+    <a class="rt-tab is-on" href="{{ url_for('lines.index') }}">按线路看</a>
+    <a class="rt-tab" href="{{ url_for('lines.timeline') }}">按时间看</a>
+  </div>
+
+  <div class="rt-grid">
+    {% for c in cards %}
+    <a class="rt-card{% if c.finished %} is-done{% endif %}" href="{{ url_for('lines.line_detail', key=c.line.key) }}">
+      <div class="rt-card__top">
+        <span class="rt-card__no">{{ c.line.no }}</span>
+        <span class="rt-card__theme">{{ c.line.theme }}</span>
+      </div>
+
+      <h2 class="rt-card__title">{{ c.line.title }}</h2>
+      <p class="rt-card__sub">{{ c.line.subtitle }}</p>
+
+      <div class="rt-card__nums">
+        <span><b>{{ c.count }}</b> 站</span>
+        <span><b>{{ c.stats.km }}</b> km</span>
+        <span><b>{{ c.stats.hours }}</b> 小时</span>
+      </div>
+
+      <div class="rt-card__counties">{{ c.counties | join(' · ') }}</div>
+
+      <div class="rt-card__foot">
+        {% if c.finished %}
+        <span class="rt-stamp rt-stamp--sm">已集齐</span>
+        {% else %}
+        <span class="rt-progress">
+          <i style="width: {{ (c.done / c.count * 100) | round(1) }}%"></i>
+        </span>
+        <span class="rt-progress__t">{{ c.done }} / {{ c.count }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="rt-note">
+    <h3>关于这些线路</h3>
+    <p>线路的划分依据河北省文物局《河北省不可移动革命文物名录》与河北党史网、河北新闻网公开史料，
+       是本组的整理成果，不是官方推荐路线。每站的具体史实在详情页标注出处；
+       里程按相邻两点直线距离乘 1.28 的绕路系数估算。{{ site_count }} 处文物里有 {{ county_only_count }} 处的高德点位只精确到县区中心，
+       所以里程是量级参考，实际请以导航为准。</p>
+  </div>
+</div>
+{% endblock %}

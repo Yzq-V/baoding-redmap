@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}照片管理 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('admin.index') }}">管理与统计</a><span>/</span><span>照片</span>
+  </nav>
+
+  <div class="page-head">
+    <div class="page-head__eyebrow">Admin · Photos</div>
+    <h1>照片管理</h1>
+    <p>给文物补照片。每一张都必须写清来源——这是验收里明确的一条：照片没有出处，不进数据库。</p>
+  </div>
+
+  <form class="ad-form ad-form--upload" method="post" action="{{ url_for('admin.photos') }}"
+        enctype="multipart/form-data" novalidate>
+    <div class="ad-form__main">
+      <div class="ad-upload-grid">
+        <div class="field">
+          <label for="site_id">属于哪处文物 <em>*</em></label>
+          <select class="select" id="site_id" name="site_id" required>
+            <option value="">— 请选择 —</option>
+            {% set ns = namespace(county='') %}
+            {% for s in sites %}
+              {% if s.county != ns.county %}
+                {% if ns.county %}</optgroup>{% endif %}
+                <optgroup label="{{ s.county }}">
+                {% set ns.county = s.county %}
+              {% endif %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+            {% endfor %}
+            {% if ns.county %}</optgroup>{% endif %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="source_id">资料出处 <em>*</em></label>
+          <select class="select" id="source_id" name="source_id" required>
+            <option value="">— 请选择出处 —</option>
+            {% for src in sources %}
+            <option value="{{ src.id }}">#{{ src.id }} {{ src.title[:40] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="caption">图注</label>
+          <input class="input" type="text" id="caption" name="caption" placeholder="如：旧址正门（2026 年 11 月摄）">
+        </div>
+
+        <div class="field">
+          <label for="photo">图片文件 <em>*</em></label>
+          <input class="input" type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+          <p class="field__hint">jpg / png，不超过 5 MB，服务器会重命名。</p>
+        </div>
+      </div>
+      <div class="fp-form__actions">
+        <button class="btn btn--primary" type="submit">上传照片</button>
+        <a class="btn btn--ghost" href="{{ url_for('admin.index') }}">返回</a>
+      </div>
+    </div>
+  </form>
+
+  <h2 class="ad-h2">已有照片（最近 60 张）</h2>
+  {% if rows %}
+  <div class="ad-photos">
+    {% for p in rows %}
+    <figure class="ad-photo">
+      <img src="{{ url_for('static', filename=p.file_path) }}" alt="{{ p.caption or '文物照片' }}" loading="lazy"
+           data-lb="{{ url_for('static', filename=p.file_path) }}"
+           data-lb-caption="#{{ p.id }} {{ p.caption or '文物照片' }}">
+      <figcaption>
+        <b>#{{ p.id }} {{ p.caption or '（无图注）' }}</b>
+        <span>文物 {{ p.site_id }} · 出处 {{ p.source_id }} · 上传者 {{ p.user_id }}</span>
+        <form method="post" action="{{ url_for('admin.photo_delete', photo_id=p.id) }}"
+              onsubmit="return confirm('删除这张照片？');">
+          <button class="ad-ops__del" type="submit">删除</button>
+        </form>
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="ad-empty">还没有照片。上面选一处文物、写上出处，传第一张。</p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lightbox.js') }}" defer></script>
+{% endblock %}

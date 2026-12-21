@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block title %}管理与统计 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__eyebrow">Admin</div>
+    <h1>管理与统计</h1>
+    <p>数据维护与分布统计。改动直接写数据库，前台页面立即生效。</p>
+  </div>
+
+  <div class="ad-cards">
+    {% set items = [
+      ('sites', '文物'), ('museums', '纪念馆'), ('designations', '名录条目'), ('sources', '资料出处'),
+      ('coords', '已有坐标'), ('intros', '已有简介'), ('photos', '照片'), ('checkins', '打卡记录'), ('users', '注册用户')
+    ] %}
+    {% for key, label in items %}
+    <div class="ad-card">
+      <div class="ad-card__n">{{ counts[key] }}</div>
+      <div class="ad-card__l">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="ad-nav">
+    {% for key, cfg in entities.items() %}
+    <a class="ad-nav__item" href="{{ url_for('admin.entity_list', entity=key) }}">
+      <b>{{ cfg.label }}</b>
+      <span>{{ cfg.desc }}</span>
+    </a>
+    {% endfor %}
+    <a class="ad-nav__item" href="{{ url_for('admin.photos') }}">
+      <b>照片</b>
+      <span>上传照片并补资料出处（出处必填，未填不进库）</span>
+    </a>
+  </div>
+
+  <h2 class="ad-h2">分布统计<span class="ad-h2__hint">数据由 /admin/api/stats 返回，前端 fetch 后画条</span></h2>
+  <div class="ad-charts">
+    <section class="ad-chart">
+      <h3>按县区</h3>
+      <div id="chart-county" class="ad-bars"><p class="ad-empty">加载中…</p></div>
+    </section>
+    <section class="ad-chart">
+      <h3>按类别</h3>
+      <div id="chart-category" class="ad-bars"><p class="ad-empty">加载中…</p></div>
+    </section>
+    <section class="ad-chart">
+      <h3>按级别</h3>
+      <div id="chart-level" class="ad-bars"><p class="ad-empty">加载中…</p></div>
+    </section>
+    <section class="ad-chart">
+      <h3>打卡最多的地点</h3>
+      <div id="chart-topsites" class="ad-bars"><p class="ad-empty">加载中…</p></div>
+    </section>
+  </div>
+
+  <h2 class="ad-h2">最近打卡</h2>
+  {% if recent %}
+  <table class="table ad-table">
+    <thead>
+      <tr><th>ID</th><th>用户</th><th>文物</th><th>参观日期</th><th>感想</th><th>照片</th></tr>
+    </thead>
+    <tbody>
+      {% for c in recent %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.user_id }}</td>
+        <td>{{ c.site.name if c.site else '—' }}</td>
+        <td>{{ c.visit_date.isoformat() }}</td>
+        <td class="ad-clip">{{ c.note or '—' }}</td>
+        <td>{{ '有' if c.photo_path else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="ad-empty">还没有打卡记录。</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var URL_STATS = "{{ url_for('admin.api_stats') }}";
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function render(el, rows, max) {
+    if (!rows || !rows.length) {
+      el.innerHTML = '<p class="ad-empty">暂无数据</p>';
+      return;
+    }
+    el.innerHTML = rows.map(function (r) {
+      var v = Number(r.value) || 0;
+      var pct = max > 0 ? (v / max * 100) : 0;
+      return '<div class="ad-bar">' +
+        '<span class="ad-bar__k" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+        '<span class="ad-bar__track"><i style="width:' + pct.toFixed(1) + '%"></i></span>' +
+        '<span class="ad-bar__v">' + esc(v) + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  fetch(URL_STATS, { credentials: 'include', headers: { 'Accept': 'application/json' } })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      var d = (res && res.data) || {};
+      [['chart-county', 'county'], ['chart-category', 'category'], ['chart-level', 'level'],
+       ['chart-topsites', 'topSites']]
+        .forEach(function (pair) {
+          var rows = d[pair[1]] || [];
+          var max = rows.reduce(function (m, x) { return Math.max(m, x.value); }, 0);
+          render(document.getElementById(pair[0]), rows, max);
+        });
+    })
+    .catch(function (err) {
+      console.error('[admin] 统计加载失败', err);
+      ['chart-county', 'chart-category', 'chart-level', 'chart-topsites'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '<p class="ad-empty">加载失败</p>';
+      });
+    });
+})();
+</script>
+{% endblock %}

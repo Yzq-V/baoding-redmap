@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+packed/
+数据库导出.sql
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db

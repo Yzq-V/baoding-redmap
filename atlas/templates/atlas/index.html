@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% block title %}薪火星图 · 保定红色足迹点亮计划{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('atlas.static', filename='atlas.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap atlas-page">
+  <nav class="crumb" aria-label="面包屑">
+    <a href="{{ url_for('index') }}">首页</a><span>/</span><span>薪火星图</span>
+  </nav>
+
+  <header class="page-head atlas-head">
+    <div class="page-head__eyebrow">Star Atlas · Light Up Baoding</div>
+    <h1>薪火星图</h1>
+    <p class="atlas-head__lead">
+      把保定 {{ stats.total_sites }} 处不可移动革命文物按真实经纬度铺成一张星图：到实地走一处、打一次卡，就点亮一颗星。
+      全站已点亮 <b>{{ stats.lit_sites }}</b> 颗，覆盖 <b>{{ stats.lit_counties }}</b> / {{ stats.total_counties }} 个县区；
+      {% if logged_in %}你已点亮 <b>{{ stats.my_lit }}</b> 颗。{% else %}<a href="{{ url_for('auth.login', next=url_for('atlas.index')) }}">登录</a>后记录属于你的点亮轨迹。{% endif %}
+    </p>
+  </header>
+
+  {# ---- 顶部统计条 ---- #}
+  <section class="atlas-stats" aria-label="星图统计">
+    <div class="atlas-stat">
+      <span class="atlas-stat__num" data-count="{{ stats.total_sites }}">{{ stats.total_sites }}</span>
+      <span class="atlas-stat__label">处文物入图</span>
+    </div>
+    <div class="atlas-stat atlas-stat--lit">
+      <span class="atlas-stat__num"><span data-count="{{ stats.lit_sites }}">{{ stats.lit_sites }}</span><i>/{{ stats.total_sites }}</i></span>
+      <span class="atlas-stat__label">全站已点亮</span>
+    </div>
+    <div class="atlas-stat">
+      <span class="atlas-stat__num"><span data-count="{{ stats.lit_counties }}">{{ stats.lit_counties }}</span><i>/{{ stats.total_counties }}</i></span>
+      <span class="atlas-stat__label">个县区被点亮</span>
+    </div>
+    <div class="atlas-stat">
+      <span class="atlas-stat__num" data-count="{{ stats.total_checkins }}">{{ stats.total_checkins }}</span>
+      <span class="atlas-stat__label">次累计打卡</span>
+    </div>
+    <div class="atlas-stat atlas-stat--mine">
+      <span class="atlas-stat__num"><span data-count="{{ stats.my_lit }}">{{ stats.my_lit }}</span><i>/{{ stats.total_sites }}</i></span>
+      <span class="atlas-stat__label">{% if logged_in %}我的点亮{% else %}我的点亮 · <a href="{{ url_for('auth.login', next=url_for('atlas.index')) }}">登录</a>{% endif %}</span>
+    </div>
+  </section>
+
+  {# ---- 点亮进度：全站 + 6 条线路 ---- #}
+  <section class="atlas-progress" aria-label="点亮进度">
+    <div class="atlas-progress__all">
+      <div class="atlas-progress__head">
+        <span>全站点亮进度</span>
+        <b>{{ stats.lit_sites }} / {{ stats.total_sites }} 处（{{ stats.lit_pct }}%）</b>
+      </div>
+      <div class="atlas-bar"><i style="width: {{ stats.lit_pct }}%"></i></div>
+    </div>
+    <div class="atlas-lineprog">
+      {% for ln in lines %}
+      <div class="atlas-lineprog__item" title="{{ ln.title }}：{{ ln.subtitle }}">
+        <span class="atlas-lineprog__dot" style="background: {{ ln.color }}"></span>
+        <span class="atlas-lineprog__name">{{ ln.no }} {{ ln.title }}</span>
+        <span class="atlas-lineprog__bar"><i style="width: {{ ln.pct }}%; background: {{ ln.color }}"></i></span>
+        <span class="atlas-lineprog__num">{{ ln.lit }}/{{ ln.total }}{% if logged_in %} · 我 {{ ln.my }}{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---- 筛选（仅 JS 可用时显示；无 JS 隐藏） ---- #}
+  <div class="atlas-tools" id="atlas-tools" hidden>
+    <div class="atlas-tools__row">
+      <div class="atlas-search">
+        <label class="atlas-sr" for="atlas-q">搜索文物名称、县区或类别</label>
+        <input class="input" id="atlas-q" type="search" placeholder="搜索文物名称、县区、类别…" autocomplete="off">
+      </div>
+      <div class="atlas-field">
+        <label for="atlas-county">县区</label>
+        <select class="select" id="atlas-county">
+          <option value="">全部县区（{{ stats.total_counties }}）</option>
+          {% for c in counties %}
+          <option value="{{ c.name }}">{{ c.name }}（{{ c.lit }}/{{ c.total }}）</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="atlas-tools__row atlas-tools__row--chips">
+      <fieldset class="atlas-levels">
+        <legend>级别（可多选）</legend>
+        {% for key, label in level_defs %}
+        <label class="atlas-chip atlas-chip--{{ key }} is-on">
+          <input type="checkbox" name="atlas-level" value="{{ key }}" checked>
+          <i class="atlas-dot atlas-dot--{{ key }}" aria-hidden="true"></i>
+          <span>{{ label }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      <fieldset class="atlas-littoggle">
+        <legend>点亮状态</legend>
+        <label class="atlas-chip is-on">
+          <input type="radio" name="atlas-lit" value="all" checked><span>全部</span>
+        </label>
+        <label class="atlas-chip">
+          <input type="radio" name="atlas-lit" value="lit"><span>仅已点亮</span>
+        </label>
+        <label class="atlas-chip">
+          <input type="radio" name="atlas-lit" value="unlit"><span>仅未点亮</span>
+        </label>
+      </fieldset>
+      {% if logged_in %}
+      <label class="atlas-mine">
+        <input type="checkbox" id="atlas-mine"><span>只看我去过的</span>
+      </label>
+      {% endif %}
+      <button type="button" class="atlas-reset" id="atlas-reset">重置筛选</button>
+      <span class="atlas-count" id="atlas-count" aria-live="polite">显示 {{ stats.total_sites }} / {{ stats.total_sites }} 处</span>
+    </div>
+  </div>
+
+  {# ---- 星图主体 ---- #}
+  <section class="atlas-map" aria-label="薪火星图">
+    <div class="atlas-map__canvas">
+      <div class="atlas-map__top">
+        <p class="atlas-map__hint">← 左右滑动查看完整星图 →</p>
+        <div class="atlas-zoom" id="atlas-zoom" role="group" aria-label="星图缩放">
+          <button type="button" data-zoom="out" aria-label="缩小星图" disabled>−</button>
+          <button type="button" data-zoom="reset" aria-label="重置缩放">1:1</button>
+          <button type="button" data-zoom="in" aria-label="放大星图">＋</button>
+        </div>
+      </div>
+      <div class="atlas-map__scroll" id="atlas-map-scroll">
+        <svg class="atlas-svg" id="atlas-svg" viewBox="0 0 {{ W }} {{ H }}" role="group"
+             aria-labelledby="atlas-svg-title atlas-svg-desc" preserveAspectRatio="xMidYMid meet">
+          <title id="atlas-svg-title">薪火星图：保定 {{ stats.total_sites }} 处不可移动革命文物分布</title>
+          <desc id="atlas-svg-desc">按经纬度投影的星图。已打卡的文物显示为金色发光星点，未打卡的为暗星；金色光晕越大表示打卡越多。可用 Tab 键逐颗浏览，回车查看详情。</desc>
+          <defs>
+            <radialGradient id="atlasBg" cx="50%" cy="46%" r="75%">
+              <stop offset="0%" stop-color="#2C1714"/>
+              <stop offset="55%" stop-color="#190D0B"/>
+              <stop offset="100%" stop-color="#0E0706"/>
+            </radialGradient>
+            <radialGradient id="atlasGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFE9A8" stop-opacity="0.95"/>
+              <stop offset="38%" stop-color="#FFD97D" stop-opacity="0.42"/>
+              <stop offset="72%" stop-color="#F2B94B" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#F2B94B" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="atlasVignette" cx="50%" cy="50%" r="72%">
+              <stop offset="62%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.42"/>
+            </radialGradient>
+          </defs>
+
+          <rect class="atlas-bg" x="0" y="0" width="{{ W }}" height="{{ H }}" fill="url(#atlasBg)"/>
+
+          {# 装饰星尘 #}
+          <g class="atlas-dusts" aria-hidden="true">
+            {% for d in dust %}
+            <circle class="atlas-dust" cx="{{ d.x }}" cy="{{ d.y }}" r="{{ d.r }}" opacity="{{ d.o }}"/>
+            {% endfor %}
+          </g>
+
+          {# 经纬网格 #}
+          <g class="atlas-grids" aria-hidden="true">
+            {% for gx in grid_x %}
+            <line class="atlas-grid" x1="{{ gx }}" y1="0" x2="{{ gx }}" y2="{{ H }}"/>
+            {% endfor %}
+            {% for gy in grid_y %}
+            <line class="atlas-grid" x1="0" y1="{{ gy }}" x2="{{ W }}" y2="{{ gy }}"/>
+            {% endfor %}
+          </g>
+
+          {# 县区星域（凸包底纹） #}
+          <g class="atlas-hulls" aria-hidden="true">
+            {% for h in hulls %}
+            <polygon class="atlas-hull" data-county="{{ h.county }}" points="{{ h.points }}"/>
+            {% endfor %}
+          </g>
+
+          {# 线路与我的轨迹 #}
+          <g class="atlas-lines" aria-hidden="true">
+            {% for ln in lines %}
+            <path class="atlas-line" data-line-key="{{ ln.key }}" data-line-no="{{ ln.no }}"
+                  d="{{ ln.path }}" style="stroke: {{ ln.color }}"/>
+            {% endfor %}
+            {% if trail_path %}
+            <path class="atlas-trail" id="atlas-trail" data-trail d="{{ trail_path }}"/>
+            {% endif %}
+          </g>
+
+          {# 县区名标签 #}
+          <g class="atlas-labels" aria-hidden="true">
+            {% for c in counties %}
+            <text class="atlas-label" data-county="{{ c.name }}" x="{{ c.lx }}" y="{{ c.ly }}" text-anchor="middle">{{ c.name }}</text>
+            {% endfor %}
+          </g>
+
+          {# 星点：106 处文物 #}
+          <g class="atlas-stars" id="atlas-stars">
+            {% for s in sites %}
+            <g class="atlas-star atlas-star--{{ s.level_key }}{% if s.lit %} is-lit{% endif %}{% if s.mine %} is-mine{% endif %}"
+               data-id="{{ s.id }}" data-county="{{ s.county }}" data-level="{{ s.level_key }}"
+               data-lit="{{ 1 if s.lit else 0 }}" data-mine="{{ 1 if s.mine else 0 }}"
+               transform="translate({{ s.x }} {{ s.y }})" style="--d: {{ loop.index0 % 7 }}"
+               tabindex="0" role="button" aria-controls="atlas-detail" aria-expanded="false"
+               aria-label="{{ s.name }}，{{ s.level_short }}文物保护单位，{{ s.county }}，{% if s.lit %}已点亮，全站打卡 {{ s.checkins }} 次{% else %}尚未点亮{% endif %}{% if s.mine %}，我去过{% endif %}">
+              {% if s.lit %}<circle class="star__halo" r="{{ s.halo_r }}" fill="url(#atlasGlow)"/>{% endif %}
+              <circle class="star__core" r="{{ s.r }}"/>
+              {% if s.lit %}<circle class="star__spark" r="{{ 1.7 if s.level_key == 'gj' else 1.3 }}"/>{% endif %}
+              <circle class="star__ring" r="{{ s.r + 5.5 }}"/>
+              <circle class="star__hit" r="9"/>
+            </g>
+            {% endfor %}
+          </g>
+
+          {# 暗角 + 角标 #}
+          <rect class="atlas-vignette" x="0" y="0" width="{{ W }}" height="{{ H }}" fill="url(#atlasVignette)" pointer-events="none" aria-hidden="true"/>
+          <path class="atlas-corners" d="M12 30 V12 H30 M970 12 H988 V30 M12 610 V628 H30 M970 628 H988 V610" aria-hidden="true"/>
+
+          {# 图题 #}
+          <g class="atlas-cartouche" aria-hidden="true">
+            <text x="36" y="46" class="atlas-cartouche__t">保定 · 薪火星图</text>
+            <text x="37" y="64" class="atlas-cartouche__s">BAODING · {{ stats.total_sites }} RELICS · {{ stats.lit_sites }} LIT · {{ stats.total_counties }} COUNTIES</text>
+          </g>
+
+          {# 指南针 #}
+          <g class="atlas-compass" transform="translate(944 578)" aria-hidden="true">
+            <circle r="20" class="atlas-compass__ring"/>
+            <path d="M0 -14 L4.5 3 L0 0 L-4.5 3 Z" class="atlas-compass__needle"/>
+            <path d="M0 14 L3 4 L0 6 L-3 4 Z" class="atlas-compass__tail"/>
+            <text y="-26" text-anchor="middle" class="atlas-compass__n">北</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="atlas-tip" id="atlas-tip" role="tooltip" hidden></div>
+
+      <aside class="atlas-detail" id="atlas-detail" hidden aria-label="文物详情" aria-live="polite">
+        <div class="atlas-detail__top">
+          <span class="atlas-detail__level" id="atlas-d-level"></span>
+          <button type="button" class="atlas-detail__close" id="atlas-detail-close" aria-label="关闭详情">×</button>
+        </div>
+        <h2 class="atlas-detail__name" id="atlas-d-name"></h2>
+        <p class="atlas-detail__meta" id="atlas-d-meta"></p>
+        <div class="atlas-detail__status" id="atlas-d-status"></div>
+        <p class="atlas-detail__summary" id="atlas-d-summary"></p>
+        <div class="atlas-detail__lines" id="atlas-d-lines"></div>
+        <div class="atlas-detail__actions">
+          <a class="btn btn--primary btn--sm" id="atlas-d-link" href="#">查看文物详情</a>
+          <a class="btn btn--ghost btn--sm" id="atlas-d-plan" href="#">加入参观计划</a>
+          <a class="btn btn--gold btn--sm" id="atlas-d-checkin" href="#">去打卡</a>
+        </div>
+      </aside>
+
+      <div class="atlas-empty" id="atlas-empty" hidden>
+        <p>当前筛选下没有星点。</p>
+        <button type="button" class="btn btn--gold btn--sm" id="atlas-empty-reset">重置筛选</button>
+      </div>
+    </div>
+
+    <div class="atlas-legend">
+      <div class="atlas-legend__levels">
+        <span class="atlas-legend__title">图例</span>
+        <span class="atlas-key atlas-key--gj"><i></i>全国重点</span>
+        <span class="atlas-key atlas-key--sj"><i></i>省级</span>
+        <span class="atlas-key atlas-key--shi"><i></i>市级</span>
+        <span class="atlas-key atlas-key--xian"><i></i>县级</span>
+        <span class="atlas-key atlas-key--lit"><i></i>金色光晕 = 已点亮（越大打卡越多）</span>
+        <span class="atlas-key atlas-key--dim"><i></i>暗星 = 待点亮</span>
+      </div>
+      <div class="atlas-legend__lines" id="atlas-linechips" hidden>
+        <span class="atlas-legend__title">主题线路</span>
+        {% for ln in lines %}
+        <button type="button" class="atlas-linechip" data-line-toggle="{{ ln.key }}" aria-pressed="true" style="--lc: {{ ln.color }}">
+          <i></i><span>{{ ln.no }} {{ ln.title }}</span><b>{{ ln.lit }}/{{ ln.total }}</b>
+        </button>
+        {% endfor %}
+        {% if trail and trail|length >= 2 %}
+        <button type="button" class="atlas-linechip atlas-linechip--trail" data-trail-toggle aria-pressed="true">
+          <i></i><span>我的点亮轨迹</span><b>{{ trail|length }} 站</b>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <noscript>
+    <p class="atlas-noscript">当前未启用 JavaScript：星图为静态展示，筛选与点击详情不可用；下方「全量名录」列出全部 {{ stats.total_sites }} 处文物，可正常阅读与点击进入详情页。</p>
+  </noscript>
+
+  {# ---- 县区进度 / Top5 / 玩法 / 我的点亮 ---- #}
+  <section class="atlas-lower">
+    <div class="atlas-counties">
+      <div class="atlas-card__head">
+        <h2>县区点亮进度</h2>
+        <span>已点亮 {{ stats.lit_counties }} / {{ stats.total_counties }} 个县区</span>
+      </div>
+      <ul class="atlas-county-list">
+        {% for c in counties %}
+        <li class="atlas-county{% if c.lit > 0 %} is-lit{% endif %}{% if c.full %} is-full{% endif %}" data-county="{{ c.name }}">
+          <div class="atlas-county__top">
+            <span class="atlas-county__name">{{ c.name }}{% if c.full %}<em class="atlas-county__full">全亮</em>{% endif %}</span>
+            <span class="atlas-county__num">{{ c.lit }} / {{ c.total }}</span>
+          </div>
+          <div class="atlas-bar atlas-bar--thin"><i style="width: {{ c.pct }}%"></i></div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="atlas-side">
+      <div class="atlas-top5">
+        <div class="atlas-card__head">
+          <h2>打卡 Top 5</h2>
+          <span>全站累计</span>
+        </div>
+        <ol class="atlas-top5__list">
+          {% for s in top5 %}
+          <li>
+            <span class="atlas-top5__rank">{{ loop.index }}</span>
+            <span class="atlas-top5__main">
+              <a href="{{ s.url }}" class="atlas-top5__name">{{ s.name }}</a>
+              <span class="atlas-top5__meta">{{ s.county }} · {{ s.level_short }}</span>
+            </span>
+            <span class="atlas-top5__num"><b>{{ s.checkins }}</b> 次<em>{{ s.users }} 人</em></span>
+          </li>
+          {% else %}
+          <li class="atlas-top5__empty">还没有人打卡，来做第一个点亮星图的人。</li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="atlas-howto">
+        <h2>怎么点亮一颗星？</h2>
+        <ol class="atlas-howto__steps">
+          <li><b>到实地参观</b><span>106 处文物分布在保定 {{ stats.total_counties }} 个县区，选一处出发。</span></li>
+          <li><b>打卡记一次</b><span>登录后写下参观日期与感想，每次打卡都会记入全站点亮。</span></li>
+          <li><b>星图被点亮</b><span>星点亮起金色光晕，县区与线路进度同步前进。</span></li>
+        </ol>
+        <div class="atlas-howto__actions">
+          <a class="btn btn--primary btn--sm" href="{{ url_for('footprint.checkin') }}">去打卡</a>
+          {% if not logged_in %}
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('auth.login', next=url_for('atlas.index')) }}">先登录</a>
+          {% endif %}
+          <a class="btn btn--gold btn--sm" href="{{ url_for('browse.index') }}">浏览文物</a>
+        </div>
+      </div>
+
+      {% if logged_in %}
+      <div class="atlas-mine-card">
+        <h2>我的点亮</h2>
+        {% if trail %}
+        <p class="atlas-mine-card__sum">已点亮 <b>{{ stats.my_lit }}</b> 处，共打卡 <b>{{ stats.my_checkins }}</b> 次；星图上的虚线是你的点亮轨迹。</p>
+        <ol class="atlas-trail-list">
+          {% for t in trail %}
+          <li>
+            <span class="atlas-trail-list__date">{{ t.visit_date }}</span>
+            <a href="{{ t.url }}">{{ t.name }}</a>
+            <span class="atlas-trail-list__county">{{ t.county }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="atlas-mine-card__sum">你还没有打卡记录。<a href="{{ url_for('footprint.checkin') }}">去打卡第一处</a>，点亮属于你的第一颗星。</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---- 无 JS 降级：全量名录（始终渲染，JS 筛选时同步显隐） ---- #}
+  <section class="atlas-list" id="atlas-list" aria-labelledby="atlas-list-title">
+    <div class="atlas-card__head">
+      <h2 id="atlas-list-title">全量名录 · {{ stats.total_sites }} 处</h2>
+      <span>按县区排列，不依赖脚本也能完整阅读与点击</span>
+    </div>
+    <p class="atlas-list__empty" id="atlas-list-empty" hidden>没有符合当前筛选条件的文物，试试放宽条件或重置筛选。</p>
+    {% for group in county_groups %}
+    <div class="atlas-group" data-county="{{ group.name }}">
+      <h3 class="atlas-group__title">
+        <span>{{ group.name }}</span>
+        <em>{{ group.lit }} / {{ group.total }} 已点亮</em>
+      </h3>
+      <ul class="atlas-group__list">
+        {% for s in group.sites %}
+        <li class="atlas-item{% if s.lit %} is-lit{% endif %}{% if s.mine %} is-mine{% endif %}"
+            data-id="{{ s.id }}" data-county="{{ s.county }}" data-level="{{ s.level_key }}"
+            data-lit="{{ 1 if s.lit else 0 }}" data-mine="{{ 1 if s.mine else 0 }}">
+          <a class="atlas-item__name" href="{{ s.url }}">{{ s.name }}</a>
+          <span class="atlas-item__tags">
+            <i class="atlas-dot atlas-dot--{{ s.level_key }}" aria-hidden="true"></i>
+            <span>{{ s.level_short }}</span>
+            <span>· {{ s.category }}</span>
+            {% if s.lit %}<span class="atlas-item__lit">已点亮 {{ s.checkins }} 次</span>{% else %}<span class="atlas-item__unlit">待点亮</span>{% endif %}
+            {% if s.mine %}<span class="atlas-item__mine">我去过</span>{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+
+  <p class="atlas-footnote">
+    坐标来自高德地图 POI（GCJ-02），按经纬度等比投影到星图，未做底图叠加；同一县区质心上的多处文物已做环形散开以便点选，真实坐标见各文物详情页。
+    「点亮」依据全站打卡记录实时聚合，数据与「我的足迹」同步。
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="atlas-data" type="application/json">{{ data_json|safe }}</script>
+<script src="{{ url_for('atlas.static', filename='atlas.js') }}" defer></script>
+{% endblock %}

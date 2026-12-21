@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}{{ site.name }} · 保定红色足迹地图{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    {% set back = request.args.get('back') or '' %}
+    {% set back_ok = back.startswith('/browse/') and not back.startswith('//') and '\\' not in back %}
+    <a href="{{ back if back_ok else url_for('browse.index') }}">浏览查找</a><span>/</span>
+    <a href="{{ url_for('browse.index', county=site.county) }}">{{ site.county }}</a><span>/</span>
+    <span>{{ site.name }}</span>
+  </nav>
+
+  <div class="detail">
+    <div class="detail__main">
+      <div class="detail__head">
+        <div class="detail__badges">
+          {% if site.level and site.level.startswith('全国重点') %}
+          <span class="badge-level badge-level--gj">{{ site.level }}</span>
+          {% elif site.level and site.level.startswith('省级') %}
+          <span class="badge-level badge-level--sj">{{ site.level }}</span>
+          {% else %}
+          <span class="badge-level">{{ site.level }}</span>
+          {% endif %}
+          <span class="tag">{{ site.category }}</span>
+          {% if site.tags %}<span class="tag tag--gold">{{ site.tags }}</span>{% endif %}
+          {% if site.batch %}<span class="tag">第 {{ site.batch }} 批</span>{% endif %}
+        </div>
+        <h1 class="detail__title">{{ site.name }}</h1>
+        <div class="detail__sub">{{ site.county }}{% if coord %} · {{ coord.lat }}°N, {{ coord.lng }}°E{% endif %}</div>
+      </div>
+
+      {% if intro %}
+      <div class="intro-block">
+        <div class="intro-block__label">
+          文物简介
+          <button class="btn btn--ghost btn--sm js-speak-intro" type="button"
+                  data-speak="{{ site.name }}。{{ intro.summary | replace('\n', ' ') }}"
+                  data-speak-stop="停止朗读">朗读简介</button>
+        </div>
+        <div class="intro-block__text">{{ intro.summary }}</div>
+        {% if intro.extra %}<div class="intro-block__text" style="margin-top:12px;font-size:15px;color:var(--ink-2)">{{ intro.extra }}</div>{% endif %}
+        <div class="intro-block__src">
+          <span>来源：{{ intro.source_note or '公开资料' }}</span>
+          {% if intro.source_url and (intro.source_url.startswith('http://') or intro.source_url.startswith('https://')) %}
+          <a href="{{ intro.source_url }}" target="_blank" rel="noopener">查看原文 ↗</a>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <div class="intro-none">
+        <b>该处暂无公开权威简介。</b><br>
+        本图只收录可核对来源的文字：河北省文物局名录、河北日报等。此处未查到公开权威介绍，
+        因此不作补写，以免与史实不符。以下为名录中记载的原始信息。
+      </div>
+      {% endif %}
+
+      <table class="facts">
+        <tr><th>名　　称</th><td>{{ site.name }}</td></tr>
+        <tr><th>所在县区</th><td>{{ site.county }}</td></tr>
+        <tr><th>保护级别</th><td>{{ site.level }}{% if site.level_note %}（{{ site.level_note }}）{% endif %}</td></tr>
+        <tr><th>公布批次</th><td>{% if site.batch %}第 {{ site.batch }} 批{% else %}—{% endif %}{% if site.source_seq %}　名录序号 {{ site.source_seq }}{% endif %}</td></tr>
+        <tr><th>类　　别</th><td>{{ site.category }}</td></tr>
+        <tr><th>标签</th><td>{{ site.tags or '暂无' }}</td></tr>
+        {% if coord %}
+        <tr><th>坐　　标</th><td>
+          {{ coord.lat }}°N, {{ coord.lng }}°E
+          <span style="color:var(--ink-3);font-size:13px">（{{ coord.map_source }}，
+            {% if coord.match_level == 'geocode' %}位置精确到县区{% elif coord.match_level == 'exact' %}POI 精确匹配{% elif coord.match_level == 'fuzzy' %}POI 近似匹配{% else %}采集{% endif %}）</span>
+        </td></tr>
+        {% endif %}
+      </table>
+
+      {% if museums %}
+      <h2 style="font-size:20px;margin:0 0 16px">关联纪念馆</h2>
+      {% for m in museums %}
+      <div class="museum-card">
+        <h4><a href="{{ url_for('browse.museum_detail', museum_id=m.id) }}">{{ m.name }}</a></h4>
+        {% if m.address %}<p style="font-size:13px;color:var(--ink-3);margin:0 0 8px">{{ m.address }}</p>{% endif %}
+        <dl>
+          {% if m.facilities %}<dt>设　施</dt><dd>{{ m.facilities }}</dd>{% endif %}
+          {% if m.collection %}<dt>藏　品</dt><dd>{{ m.collection }}</dd>{% endif %}
+          {% if m.exhibition %}<dt>陈　列</dt><dd>{{ m.exhibition }}</dd>{% endif %}
+        </dl>
+      </div>
+      {% endfor %}
+      {% else %}
+      <p class="intro-none">该处暂无关联纪念馆。<br>
+        名录中只有 6 处文物能与纪念馆对上，其余暂无可公开查证的馆舍信息。</p>
+      {% endif %}
+
+      {% if photos %}
+      <h2 style="font-size:20px;margin:24px 0 16px">照片</h2>
+      <div class="photo-grid">
+        {% for p in photos %}
+        <figure>
+          <img src="{{ url_for('static', filename=p.file_path) }}"
+               alt="{{ p.caption or site.name }}" loading="lazy"
+               data-lb="{{ url_for('static', filename=p.file_path) }}"
+               data-lb-caption="{{ p.caption or site.name }}">
+          <figcaption>
+            {{ p.caption or site.name }}
+            {% if p.source %}
+            <span style="display:block;font-size:12px;color:var(--ink-3);margin-top:4px">
+              出处：{% if p.source.url and (p.source.url.startswith('http://') or p.source.url.startswith('https://')) %}<a href="{{ p.source.url }}" target="_blank" rel="noopener">{{ p.source.title }}</a>{% else %}{{ p.source.title }}{% endif %}{% if p.source.publisher %} · {{ p.source.publisher }}{% endif %}{% if p.source.publish_date %} · {{ p.source.publish_date }}{% endif %}
+            </span>
+            {% endif %}
+          </figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="detail__side">
+      {% if source %}
+      <div class="side-card">
+        <h3>资料出处</h3>
+        <p>{{ source.title }}</p>
+        {% if source.publisher %}<p style="color:var(--ink-3)">{{ source.publisher }}{% if source.publish_date %} · {{ source.publish_date }}{% endif %}</p>{% endif %}
+        {% if source.url and (source.url.startswith('http://') or source.url.startswith('https://')) %}<a href="{{ source.url }}" target="_blank" rel="noopener">查看原始文件 ↗</a>{% endif %}
+      </div>
+      {% endif %}
+
+      <div class="side-card">
+        <h3>走访记录</h3>
+        {% if session.get('user_id') %}
+        <p>去过这里？把它记进你的足迹，附上照片和感想。</p>
+        <a class="btn btn--primary btn--block" href="{{ url_for('footprint.checkin', site_id=site.id) }}">去打卡</a>
+        {% else %}
+        <p>登录后可以给这处文物打卡，上传现场照片、写下感想。</p>
+        <a class="btn btn--primary btn--block" href="{{ url_for('auth.login', next=url_for('footprint.checkin', site_id=site.id)) }}">登录后打卡</a>
+        {% endif %}
+      </div>
+
+      {% if coord %}
+      <div class="side-card">
+        <h3>位置</h3>
+        <p>{{ coord.poi_address or site.county }}</p>
+        <p class="code">GCJ-02　{{ coord.lat }}, {{ coord.lng }}</p>
+        <p><a href="{{ url_for('map.index', site_id=site.id) }}">在地图上看这处 →</a></p>
+        <p><a href="{{ url_for('trip.index', site_id=site.id) }}">加入参观计划 →</a></p>
+      </div>
+      {% endif %}
+
+      <div class="side-card">
+        <h3>相关</h3>
+        <p><a href="{{ url_for('browse.index', county=site.county) }}">{{ site.county }}的其它文物 →</a></p>
+        <p><a href="{{ url_for('browse.index', category=site.category) }}">同类别（{{ site.category }}）→</a></p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lightbox.js') }}" defer></script>
+<script>
+(function () {
+  var btn = document.querySelector('.js-speak-intro');
+  if (!btn) return;
+  if (!('speechSynthesis' in window)) { btn.hidden = true; return; }
+  var speaking = false;
+  function reset() { speaking = false; btn.textContent = '朗读简介'; }
+  btn.addEventListener('click', function () {
+    if (speaking) { window.speechSynthesis.cancel(); reset(); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(btn.getAttribute('data-speak') || '');
+    u.lang = 'zh-CN';
+    u.rate = 0.95;
+    u.onend = reset;
+    u.onerror = reset;
+    speaking = true;
+    btn.textContent = btn.getAttribute('data-speak-stop') || '停止朗读';
+    window.speechSynthesis.speak(u);
+  });
+})();
+</script>
+{% endblock %}

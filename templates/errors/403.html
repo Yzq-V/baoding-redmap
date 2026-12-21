@@ -1,0 +1,14 @@
+{% extends 'errors/_layout.html' %}
+{% block title %}没有权限{% endblock %}
+{% block code %}403{% endblock %}
+{% block heading %}{% if detail %}无法访问这份内容{% else %}这块只有管理员能进{% endif %}{% endblock %}
+{% block message %}{% if detail %}<p>{{ detail }}</p><p>只能查看和管理自己创建的参观计划。</p>{% else %}<p>你当前是普通用户。需要管理权限请找管理员开通。</p>{% endif %}{% endblock %}
+{% block actions %}
+{% if detail %}
+<a href="{{ url_for('trip.trips') }}">回到我的行程</a>
+<span class="dot" aria-hidden="true">·</span>
+<a href="{{ url_for('trip.index') }}">安排新的参观计划</a>
+{% else %}
+{{ super() }}
+{% endif %}
+{% endblock %}

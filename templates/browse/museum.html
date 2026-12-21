@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ museum.name }} · 保定红色足迹地图{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('browse.index') }}">浏览查找</a><span>/</span>
+    <span>{{ museum.name }}</span>
+  </nav>
+
+  <div class="detail">
+    <div class="detail__main">
+      <div class="detail__head">
+        <div class="detail__badges"><span class="tag tag--gold">纪念馆</span></div>
+        <h1 class="detail__title">{{ museum.name }}</h1>
+        {% if museum.address %}<div class="detail__sub">{{ museum.address }}</div>{% endif %}
+      </div>
+
+      {% if museum.facilities %}
+      <div class="intro-block">
+        <div class="intro-block__label">设施</div>
+        <div class="intro-block__text">{{ museum.facilities }}</div>
+      </div>
+      {% endif %}
+
+      {% if museum.collection %}
+      <div class="intro-block">
+        <div class="intro-block__label">藏品</div>
+        <div class="intro-block__text">{{ museum.collection }}</div>
+      </div>
+      {% endif %}
+
+      {% if museum.exhibition %}
+      <div class="intro-block">
+        <div class="intro-block__label">陈列</div>
+        <div class="intro-block__text" style="white-space:pre-line">{{ museum.exhibition }}</div>
+      </div>
+      {% endif %}
+
+      {% if not museum.facilities and not museum.collection and not museum.exhibition %}
+      <div class="intro-none">该馆暂无公开的设施、藏品、陈列介绍。</div>
+      {% endif %}
+    </div>
+
+    <aside class="detail__side">
+      {% if site %}
+      <div class="side-card">
+        <h3>关联文物</h3>
+        <p><a href="{{ url_for('browse.site_detail', site_id=site.id) }}">{{ site.name }} →</a></p>
+        <p style="color:var(--ink-3)">{{ site.county }} · {{ site.level }}</p>
+      </div>
+      {% endif %}
+
+      {% if source %}
+      <div class="side-card">
+        <h3>资料出处</h3>
+        <p>{{ source.title }}</p>
+        {% if source.publisher %}<p style="color:var(--ink-3)">{{ source.publisher }}</p>{% endif %}
+        {% if source.url and (source.url.startswith('http://') or source.url.startswith('https://')) %}<a href="{{ source.url }}" target="_blank" rel="noopener">查看原始页面 ↗</a>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if sites_here %}
+      <div class="side-card">
+        <h3>同一出处的其它文物</h3>
+        <ul>
+          {% for s in sites_here %}
+          <li><a href="{{ url_for('browse.site_detail', site_id=s.id) }}">{{ s.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

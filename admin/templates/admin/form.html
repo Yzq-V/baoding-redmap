@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑' if obj else '新增' }}{{ cfg.label }} · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin.static', filename='admin.css') }}">
+{% endblock %}
+
+{% macro val(name) -%}
+{%- if form and name in form -%}{{ form.get(name) }}
+{%- elif obj -%}{{ obj|attr(name) if obj|attr(name) is not none else '' }}
+{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('admin.index') }}">管理与统计</a><span>/</span>
+    <a href="{{ url_for('admin.entity_list', entity=entity) }}">{{ cfg.label }}</a><span>/</span>
+    <span>{{ '编辑 #%d' % obj.id if obj else '新增' }}</span>
+  </nav>
+
+  <div class="page-head">
+    <div class="page-head__eyebrow">Admin · {{ 'Edit' if obj else 'New' }}</div>
+    <h1>{{ '编辑' if obj else '新增' }}{{ cfg.label }}</h1>
+    <p>{{ cfg.desc }}</p>
+  </div>
+
+  {% set back = request.args.get('next') or '' %}
+  {% set back_ok = back.startswith('/admin/') and not back.startswith('//') and '\\' not in back %}
+  <form class="ad-form" method="post"
+        action="{{ url_for('admin.entity_edit', entity=entity, obj_id=obj.id) if obj else url_for('admin.entity_new', entity=entity) }}{% if back_ok %}?next={{ back | urlencode }}{% endif %}"
+        novalidate>
+    <div class="ad-form__main">
+      {% for name, label, ftype, required in cfg.fields %}
+      <div class="field">
+        <label for="{{ name }}">{{ label }}{% if required %} <em>*</em>{% endif %}</label>
+        {% if ftype == 'textarea' %}
+        <textarea class="textarea" id="{{ name }}" name="{{ name }}" rows="5">{{ val(name) }}</textarea>
+        {% elif ftype == 'source' %}
+        <select class="select" id="{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+          <option value="">— 请选择出处 —</option>
+          {% for s in sources|default([]) %}
+          <option value="{{ s.id }}" {% if val(name) == s.id|string %}selected{% endif %}>#{{ s.id }} {{ s.title }}{% if s.publisher %} · {{ s.publisher }}{% endif %}{% if s.publish_date %} · {{ s.publish_date }}{% endif %}</option>
+          {% endfor %}
+        </select>
+        <p class="field__hint">没有对应出处？<a href="{{ url_for('admin.entity_new', entity='sources') }}" target="_blank" rel="noopener">+ 新建出处</a>（新标签页打开，建好后刷新本页再选）。</p>
+        {% elif ftype == 'number' %}
+        <input class="input" type="number" id="{{ name }}" name="{{ name }}" value="{{ val(name) }}"
+               {% if required %}required{% endif %}>
+        {% elif ftype == 'date' %}
+        <input class="input" type="date" id="{{ name }}" name="{{ name }}" value="{{ val(name) }}"
+               {% if required %}required{% endif %}>
+        {% else %}
+        <input class="input" type="text" id="{{ name }}" name="{{ name }}" value="{{ val(name) }}"
+               {% if required %}required{% endif %}>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="fp-form__actions">
+        <button class="btn btn--primary" type="submit">{{ '保存修改' if obj else '新增' }}</button>
+        <a class="btn btn--ghost" href="{{ back if back_ok else url_for('admin.entity_list', entity=entity) }}">取消</a>
+      </div>
+    </div>
+
+    <aside class="ad-form__side">
+      <div class="side-card">
+        <h3>字段说明</h3>
+        <p>带 <em style="color:var(--red-700);font-style:normal">*</em> 的必填。数字项留空表示"未记录"，
+           不要填 0 冒充。</p>
+      </div>
+      <div class="side-card">
+        <h3>资料出处</h3>
+        <p>从已有出处里选一条；找不到就先点表单里的
+           <a href="{{ url_for('admin.entity_new', entity='sources') }}" target="_blank" rel="noopener">+ 新建出处</a>，
+           也可以到 <a href="{{ url_for('admin.entity_list', entity='sources') }}">资料出处列表</a> 里查看。</p>
+      </div>
+      <div class="side-card">
+        <h3>删除会被拦</h3>
+        <p>如果这条记录还被纪念馆、名录条目、打卡或照片引用，删除会失败并提示引用数量。</p>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

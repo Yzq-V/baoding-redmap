@@ -1,0 +1,820 @@
+/* ============================================================
+   红迹长卷（/scroll/）· scroll.css
+   滚动叙事长卷：卷首 hero + 纸色长卷 + 年份分章时间轴 + 右侧年份刻度。
+   纪律与全站一致：不用金色渐变字、不用阴影撑层次、圆角 ≤ 4px；
+   大面积红只出现在卷首与卷尾 CTA；所有隐藏初始态挂在 html.sc-js 下，
+   无 JS / 脚本失败时内容保持可见。
+   ============================================================ */
+
+/* ---------------- 0. 工具 ---------------- */
+.sc-sr {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------------- 0.1 sticky 修正 ----------------
+   site.css 的 `html, body { overflow-x: hidden }` 会让 body 计算成 overflow-y:auto 的滚动容器，
+   body 内的 sticky（全站导航 .nav、本页章头 .sc-chapter__head、移动端年份条 .sc-rail）会跟着页面滚走。
+   overflow-x: clip 只裁剪横向溢出、不创建滚动容器，sticky 恢复相对视口吸顶。
+   这里只在长卷页（body.scroll-page）修正；全局是否改 site.css 由 lead 决定。 */
+body.scroll-page { overflow-x: clip; }
+
+/* ============================================================
+   1. 卷首 hero（深红底上的标题、导语、数据卷轴）
+   ============================================================ */
+.sc-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(232, 206, 121, .28);
+  background:
+    radial-gradient(720px 360px at 84% 32%, rgba(232, 206, 121, .11), rgba(232, 206, 121, 0) 70%),
+    radial-gradient(560px 340px at 4% 92%, rgba(20, 10, 9, .34), rgba(20, 10, 9, 0) 72%);
+}
+.sc-hero__inner {
+  position: relative;
+  max-width: var(--w-max);
+  margin: 0 auto;
+  padding: clamp(48px, 8vh, 92px) var(--pad-x) clamp(28px, 4vh, 44px);
+}
+.sc-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.sc-hero__copy { min-width: 0; }
+
+.sc-hero__eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 0 18px;
+  font-size: 11px; letter-spacing: .26em;
+  color: var(--gold-300);
+}
+.sc-hero__rule { width: 30px; height: 1px; background: var(--gold-500); flex: none; }
+
+.sc-hero__title {
+  margin: 14px 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(58px, 9.4vw, 112px);
+  font-weight: 700; line-height: 1.02; letter-spacing: .08em;
+  color: var(--on-dark);
+}
+.sc-hero__sub {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 2.2vw, 24px);
+  line-height: 1.6; letter-spacing: .06em;
+  color: var(--gold-300);
+}
+.sc-hero__lead {
+  max-width: 30em; margin: 0 0 26px;
+  font-size: var(--fs-3); line-height: 1.95;
+  color: var(--on-dark-2);
+}
+.sc-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* 深红底上的按钮：金色实心主按钮 + 浅金描边次按钮 */
+.sc-btn-gold {
+  background: var(--gold-500);
+  border-color: var(--gold-500);
+  color: #2A1E05;
+}
+.sc-btn-gold:hover {
+  background: var(--gold-300);
+  border-color: var(--gold-300);
+  color: #2A1E05;
+}
+.sc-btn-ghost {
+  background: transparent;
+  border-color: rgba(243, 234, 218, .42);
+  color: var(--on-dark);
+}
+.sc-btn-ghost:hover {
+  background: rgba(243, 234, 218, .10);
+  border-color: var(--gold-300);
+  color: var(--gold-300);
+}
+.sc-hero :focus-visible,
+.sc-cta :focus-visible,
+.sc-rail :focus-visible { outline-color: var(--gold-300); }
+
+/* 数据卷轴面板：双线细框，像一截展开的卷轴 */
+.sc-hero__panel {
+  position: relative;
+  min-width: 0;
+  padding: 26px 26px 20px;
+  background: rgba(20, 10, 9, .34);
+  border: 1px solid rgba(232, 206, 121, .38);
+  border-radius: var(--r-sm);
+}
+.sc-hero__panel::before {
+  content: "";
+  position: absolute; inset: 5px;
+  border: 1px solid rgba(232, 206, 121, .14);
+  pointer-events: none;
+}
+.sc-hero__panel-kicker {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0;
+  font-size: 11px; letter-spacing: .26em;
+  color: var(--gold-300);
+}
+.sc-hero__panel-kicker::before {
+  content: ""; width: 20px; height: 1px;
+  background: var(--gold-500); flex: none;
+}
+.sc-hero__stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  margin: 16px 0 14px;
+}
+.sc-hero__stat {
+  min-width: 0;
+  padding: 14px 0 12px;
+  border-top: 1px solid rgba(232, 206, 121, .22);
+}
+.sc-hero__stat:nth-child(odd) {
+  padding-right: 14px;
+  border-right: 1px solid rgba(232, 206, 121, .16);
+}
+.sc-hero__stat:nth-child(even) { padding-left: 18px; }
+.sc-hero__stat dt {
+  margin-bottom: 8px;
+  font-size: 11px; letter-spacing: .18em;
+  color: var(--on-dark-2);
+}
+.sc-hero__stat dd {
+  margin: 0; display: flex; align-items: baseline; gap: 6px;
+}
+.sc-hero__stat dd b {
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 3.2vw, 44px);
+  font-weight: 700; line-height: 1;
+  color: var(--gold-300);
+}
+.sc-hero__stat dd span { font-size: 12px; color: var(--on-dark-2); }
+.sc-hero__panel-foot {
+  margin: 0; padding-top: 12px;
+  border-top: 1px solid rgba(232, 206, 121, .18);
+  font-size: 11px; line-height: 1.9;
+  color: var(--on-dark-2);
+}
+
+/* 向下滚动提示 */
+.sc-hero__scroll {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-top: clamp(28px, 5vh, 46px);
+  font-size: 11px; letter-spacing: .22em;
+  color: var(--on-dark-2);
+  text-decoration: none;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.sc-hero__scroll:hover { color: var(--gold-300); }
+.sc-hero__scroll i {
+  position: relative; flex: none;
+  width: 1px; height: 30px;
+  background: linear-gradient(180deg, var(--gold-300), rgba(232, 206, 121, .12));
+}
+.sc-hero__scroll i::after {
+  content: "";
+  position: absolute; left: 50%; bottom: 0;
+  width: 7px; height: 7px;
+  border-right: 1px solid var(--gold-300);
+  border-bottom: 1px solid var(--gold-300);
+  transform: translate(-50%, -1px) rotate(45deg);
+}
+html.sc-js .sc-hero__scroll i { animation: scNudge 2.4s var(--ease-out) infinite; }
+@keyframes scNudge {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(6px); opacity: .55; }
+}
+
+/* ============================================================
+   2. 纸色长卷（.wrap.sc-sheet）
+   ============================================================ */
+.scroll-page .wrap.sc-sheet {
+  --sc-pad-x: 44px;
+  max-width: 1060px;
+  padding: 32px 44px 52px;
+  margin-top: 40px;
+  margin-bottom: 56px;
+  scroll-margin-top: 84px;
+}
+
+/* ---------------- 3. 我的长卷足迹（进度条） ---------------- */
+.sc-progress-card {
+  margin-bottom: 24px;
+  padding: 22px 24px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red-700);
+  border-radius: var(--r-sm);
+}
+.sc-progress-card__head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px 20px; flex-wrap: wrap;
+}
+.sc-progress-card__head .eyebrow { margin: 0 0 6px; }
+.sc-progress-card__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px; font-weight: 700; line-height: 1.3;
+  letter-spacing: .04em; color: var(--ink);
+}
+.sc-who {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 4px 0 0;
+  font-size: 12px; letter-spacing: .04em;
+  color: var(--ink-3);
+}
+.sc-who__seal {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 22px;
+  background: var(--red-700); color: #fff;
+  font-family: var(--font-serif); font-size: 12px;
+  border-radius: var(--r-sm);
+}
+.sc-progress-row {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 16px;
+}
+.sc-bar {
+  position: relative;
+  flex: 1 1 auto; min-width: 0;
+  height: 10px;
+  background: var(--paper-3);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.sc-bar > i {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--red-700), var(--red-500) 55%, var(--gold-500));
+  transition: width .8s var(--ease-out);
+}
+.sc-progress-num {
+  flex: none; margin: 0;
+  font-size: 12px; color: var(--ink-3);
+  white-space: nowrap;
+}
+.sc-progress-num b {
+  margin-right: 2px;
+  font-family: var(--font-serif);
+  font-size: 28px; line-height: 1;
+  color: var(--red-700);
+}
+.sc-progress-foot {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: 12px; color: var(--ink-3);
+}
+.sc-progress-foot b { color: var(--ink); font-weight: 600; }
+.sc-progress-foot__dot { color: var(--line-2); }
+.sc-link {
+  margin-left: auto;
+  color: var(--red-700); text-decoration: none;
+  border-bottom: 1px solid var(--red-300);
+  white-space: nowrap;
+}
+.sc-link:hover { border-bottom-color: var(--red-700); }
+
+/* ============================================================
+   4. 年份刻度导航
+   桌面（≥1280px）：固定在右侧红底上；更窄：横向吸顶条
+   ============================================================ */
+.sc-rail { display: none; }
+.sc-rail__list { list-style: none; margin: 0; padding: 0; }
+.sc-rail__link { text-decoration: none; }
+.sc-rail__title,
+.sc-rail__now,
+.sc-rail__dot,
+.sc-rail__n { display: none; }
+
+@media (min-width: 1280px) {
+  .sc-rail {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    position: fixed; top: 50%;
+    right: max(18px, calc((100vw - 1060px) / 2 - 92px));
+    transform: translateY(-50%);
+    z-index: 150;
+    width: 66px; margin: 0; padding: 0;
+  }
+  .sc-rail__title {
+    display: block; margin: 0 0 4px;
+    font-size: 10px; letter-spacing: .3em;
+    color: rgba(243, 234, 218, .5);
+  }
+  .sc-rail__list {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 1px;
+  }
+  .sc-rail__link {
+    display: flex; align-items: center; justify-content: flex-end; gap: 7px;
+    min-height: 26px; padding: 2px 0 2px 10px;
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em;
+    color: rgba(243, 234, 218, .58);
+    transition: color var(--dur-1) var(--ease-out);
+  }
+  .sc-rail__link:hover { color: var(--gold-300); }
+  .sc-rail__link.is-active { color: var(--gold-300); font-weight: 700; }
+  .sc-rail__dot {
+    display: block; flex: none;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: currentColor; opacity: .6;
+    transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+  }
+  .sc-rail__link.is-active .sc-rail__dot {
+    opacity: 1; background: var(--gold-300);
+    transform: scale(1.5);
+  }
+  .sc-rail__now {
+    display: block; margin: 8px 0 0;
+    font-size: 10px; letter-spacing: .22em;
+    color: rgba(243, 234, 218, .5);
+    text-align: right;
+  }
+  .sc-rail__now b {
+    display: block; margin-top: 3px;
+    font-family: var(--font-serif);
+    font-size: 17px; letter-spacing: .06em;
+    color: var(--gold-300);
+  }
+}
+
+@media (max-width: 1279px) {
+  .sc-rail {
+    display: block;
+    position: sticky; top: 68px; z-index: 60;
+    margin: 0 calc(-1 * var(--sc-pad-x)) 4px;
+    padding: 6px var(--sc-pad-x);
+    background: var(--paper-2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .sc-rail__list {
+    display: flex; align-items: center; gap: 4px;
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sc-rail__list::-webkit-scrollbar { display: none; }
+  .sc-rail__list > li { flex: 0 0 auto; }
+  .sc-rail__link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 11px;
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: .02em;
+    color: var(--ink-3);
+    border: 1px solid transparent; border-radius: var(--r-sm);
+    transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  }
+  .sc-rail__link:hover { color: var(--red-700); }
+  .sc-rail__link.is-active {
+    color: var(--red-700); font-weight: 700;
+    background: var(--red-100);
+    border-color: rgba(140, 26, 29, .22);
+  }
+}
+@media (max-width: 860px) {
+  .sc-rail { top: 60px; }
+}
+
+/* ============================================================
+   5. 年份分章与竖向时间轴
+   ============================================================ */
+.sc-chapters { margin-top: 6px; }
+
+.sc-chapter {
+  position: relative;
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+  column-gap: 32px;
+  padding: 36px 0 30px;
+  scroll-margin-top: 88px;
+}
+.sc-chapter + .sc-chapter { border-top: 1px solid var(--line); }
+.sc-chapter.is-focus { border-top-color: var(--gold-500); }
+
+.sc-chapter__head {
+  position: sticky; top: 88px; align-self: start;
+  padding-top: 4px;
+  min-width: 0;
+}
+.sc-chapter__kicker {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .1em;
+  color: var(--gold-700);
+}
+.sc-chapter__no { font-weight: 700; }
+.sc-chapter__of { color: var(--ink-3); }
+.sc-chapter__pin {
+  display: inline-flex; align-items: center;
+  height: 20px; margin-left: 4px; padding: 0 6px;
+  font-family: var(--font-sans);
+  font-size: 10px; letter-spacing: .08em;
+  color: #fff; background: var(--red-700);
+  border-radius: 2px;
+}
+.sc-chapter__year {
+  display: flex; flex-direction: column; gap: 8px;
+  margin: 0;
+}
+.sc-chapter__year-num {
+  font-family: var(--font-serif);
+  font-size: clamp(46px, 5vw, 64px);
+  font-weight: 700; line-height: 1;
+  letter-spacing: .01em;
+  color: var(--red-700);
+}
+.sc-chapter__year-meta {
+  font-size: 12px; line-height: 1.75;
+  letter-spacing: .02em;
+  color: var(--ink-3);
+}
+
+/* 时间轴：左侧 1px 金→纸色竖线 + 事件节点圆点 */
+.sc-events {
+  --sc-gutter: 28px;
+  --sc-line-x: 6px;
+  position: relative;
+  min-width: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--sc-gutter);
+}
+.sc-events::before {
+  content: "";
+  position: absolute;
+  left: var(--sc-line-x);
+  top: 10px; bottom: 6px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--gold-500) 0%, var(--line-2) 18%, var(--line) 100%);
+}
+.sc-event { position: relative; }
+.sc-event + .sc-event { margin-top: 18px; }
+.sc-event::before {
+  content: "";
+  position: absolute;
+  top: 26px;
+  left: calc(-1 * var(--sc-gutter) + var(--sc-line-x) - 6px);
+  width: 13px; height: 13px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--paper-2);
+  border: 2px solid var(--red-700);
+  z-index: 1;
+  transition: background var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+/* 关联文物全部已点亮的事件：节点换成金色 */
+.sc-event.is-lit::before {
+  background: var(--gold-500);
+  border-color: var(--gold-600);
+}
+
+/* ---------------- 6. 事件卡片 ---------------- */
+.sc-event__card {
+  padding: 20px 24px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur-2) var(--ease-out);
+}
+.sc-event__card:hover { border-color: var(--gold-500); }
+
+.sc-event__meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+.sc-event__no {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: .08em;
+  color: var(--gold-700);
+}
+.sc-event__date {
+  font-family: var(--font-mono);
+  font-size: 12px; letter-spacing: .02em;
+  color: var(--red-700);
+}
+.sc-event__title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 21px; font-weight: 700;
+  line-height: 1.45; letter-spacing: .02em;
+  color: var(--ink);
+}
+.sc-event__summary {
+  margin: 0;
+  font-size: var(--fs-3); line-height: 1.95;
+  color: var(--ink-2);
+  text-align: justify;
+}
+
+/* ---------------- 7. 关联文物卡片 ---------------- */
+.sc-event__sites {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.sc-event__sites-label {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 11px; letter-spacing: .12em;
+  color: var(--ink-3);
+}
+.sc-event__sites-label::before {
+  content: ""; flex: none;
+  width: 14px; height: 1px;
+  background: var(--gold-500);
+}
+.sc-event__sites-label span { letter-spacing: .04em; }
+.sc-event__sites-label .sc-event__sites-lit {
+  color: var(--red-700); font-weight: 600;
+}
+
+.sc-sites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+  list-style: none; margin: 0; padding: 0;
+}
+.sc-sites > li { display: flex; min-width: 0; }
+.sc-site {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  min-height: 44px;
+  padding: 11px 12px 10px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.sc-site:hover { border-color: var(--red-700); }
+.sc-site.is-visited {
+  background: var(--gold-100);
+  border-color: var(--gold-500);
+}
+.sc-site.is-visited:hover { border-color: var(--red-700); }
+
+.sc-site__top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 6px;
+  min-height: 20px;
+}
+.sc-site .badge-level {
+  height: 20px; padding: 0 6px;
+  font-size: 10px; letter-spacing: .06em;
+}
+.sc-site__lit {
+  display: inline-flex; align-items: center; gap: 3px;
+  height: 20px; padding: 0 6px;
+  font-size: 10px; font-weight: 600; letter-spacing: .08em;
+  color: #fff; background: var(--red-700);
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.sc-site__tick { font-size: 10px; line-height: 1; }
+.sc-site__name {
+  font-size: 14px; font-weight: 600;
+  line-height: 1.55; letter-spacing: .01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.sc-site__foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.sc-site__county {
+  min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sc-site__go {
+  flex: none;
+  letter-spacing: .02em;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.sc-site:hover .sc-site__go,
+.sc-site.is-visited .sc-site__go { color: var(--red-700); }
+
+/* 无关联文物的事件提示 */
+.sc-event__nosites {
+  margin: 12px 0 0;
+  font-size: 12px; line-height: 1.8;
+  color: var(--ink-3);
+}
+.sc-event__nosites-mark { margin-right: 4px; color: var(--gold-600); }
+.sc-event__nosites a {
+  color: var(--red-700); text-decoration: none;
+  border-bottom: 1px solid var(--red-300);
+}
+.sc-event__nosites a:hover { border-bottom-color: var(--red-700); }
+
+/* 出处 */
+.sc-event__src {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11px; line-height: 1.8;
+  color: var(--ink-3);
+}
+.sc-event__src-label {
+  display: inline-block;
+  height: 18px; line-height: 18px;
+  margin-right: 6px; padding: 0 5px;
+  font-size: 10px; letter-spacing: .1em;
+  color: var(--gold-700);
+  background: var(--gold-100);
+  border: 1px solid rgba(201, 162, 39, .3);
+  border-radius: 2px;
+  vertical-align: 1px;
+}
+.sc-event__src a {
+  color: var(--red-700); text-decoration: none;
+  border-bottom: 1px solid var(--red-300);
+  white-space: nowrap;
+}
+.sc-event__src a:hover { border-bottom-color: var(--red-700); }
+
+/* ============================================================
+   8. 卷尾 CTA（纸卡内的一小块深红强调区）
+   ============================================================ */
+.sc-cta {
+  position: relative;
+  margin-top: 44px;
+  padding: 36px 32px 30px;
+  overflow: hidden;
+  text-align: center;
+  color: var(--on-dark);
+  background:
+    radial-gradient(520px 220px at 50% 0%, rgba(232, 206, 121, .13), rgba(232, 206, 121, 0) 70%),
+    var(--red-800);
+  border: 1px solid rgba(232, 206, 121, .38);
+  border-radius: var(--r-sm);
+}
+.sc-cta::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: linear-gradient(90deg,
+    rgba(201, 162, 39, 0) 0%,
+    rgba(232, 206, 121, .9) 50%,
+    rgba(201, 162, 39, 0) 100%);
+}
+.sc-cta__eyebrow {
+  margin: 0 0 8px;
+  font-size: 11px; letter-spacing: .28em;
+  color: var(--gold-300);
+}
+.sc-cta__title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 700; letter-spacing: .06em;
+  color: var(--on-dark);
+}
+.sc-cta__lead {
+  max-width: 34em;
+  margin: 0 auto 22px;
+  font-size: var(--fs-3); line-height: 1.95;
+  color: var(--on-dark-2);
+}
+.sc-cta__actions {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px;
+}
+.sc-cta__foot {
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: var(--on-dark-2);
+}
+.sc-cta__foot a {
+  color: var(--gold-300); text-decoration: none;
+  border-bottom: 1px solid rgba(232, 206, 121, .45);
+}
+.sc-cta__foot a:hover { border-bottom-color: var(--gold-300); }
+
+/* ============================================================
+   9. 入场动画：仅当 scroll.js 成功接管（html.sc-js）时启用
+   ============================================================ */
+html.sc-js .scroll-page .sc-anim {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+html.sc-js .scroll-page .sc-anim.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============================================================
+   10. 响应式
+   ============================================================ */
+/* 吸顶年份条会占掉导航下方一段高度，锚点跳转要把它让出来 */
+@media (max-width: 1279px) {
+  .sc-chapters .sc-chapter { scroll-margin-top: 140px; }
+  .scroll-page .wrap.sc-sheet { scroll-margin-top: 80px; }
+}
+@media (max-width: 860px) {
+  .sc-chapters .sc-chapter { scroll-margin-top: 132px; }
+  .scroll-page .wrap.sc-sheet { scroll-margin-top: 72px; }
+}
+
+@media (max-width: 980px) {
+  .sc-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sc-hero__panel { max-width: 520px; }
+}
+
+/* ≤820：章节改单列，大年份不再吸顶 */
+@media (max-width: 820px) {
+  .sc-chapter {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 28px 0 22px;
+  }
+  .sc-chapter__head { position: static; padding-top: 0; }
+  .sc-chapter__kicker { margin-bottom: 6px; }
+  .sc-chapter__year {
+    flex-direction: row; flex-wrap: wrap; align-items: baseline;
+    gap: 2px 12px;
+  }
+  .sc-chapter__year-num { font-size: 44px; }
+  .sc-chapter__year-meta { font-size: 11px; }
+}
+
+@media (max-width: 720px) {
+  .scroll-page .wrap.sc-sheet {
+    --sc-pad-x: 18px;
+    padding: 24px 18px 36px;
+    margin-top: 20px;
+    margin-bottom: 24px;
+  }
+  .sc-progress-card { padding: 18px 16px 14px; }
+  .sc-progress-card__title { font-size: 21px; }
+  .sc-progress-row { gap: 12px; }
+  .sc-progress-num b { font-size: 24px; }
+  .sc-event__card { padding: 16px 16px 14px; }
+  .sc-event__title { font-size: 19px; }
+  .sc-cta { padding: 28px 18px 24px; }
+  .sc-cta__actions .btn { flex: 1 1 100%; }
+  .sc-link { margin-left: 0; }
+}
+
+@media (max-width: 640px) {
+  .sc-hero__inner { padding: 34px 16px 26px; }
+  .sc-hero__eyebrow { font-size: 10px; letter-spacing: .16em; gap: 8px; }
+  .sc-hero__rule { width: 18px; }
+  .sc-hero__title {
+    font-size: clamp(52px, 16.5vw, 76px);
+    letter-spacing: .06em;
+    margin: 12px 0 14px;
+  }
+  .sc-hero__sub { font-size: 17px; letter-spacing: .03em; }
+  .sc-hero__lead { font-size: 13px; line-height: 1.9; margin-bottom: 20px; }
+  .sc-hero__actions { flex-direction: column; align-items: stretch; }
+  .sc-hero__actions .btn { width: 100%; }
+  .sc-hero__panel { padding: 20px 18px 16px; }
+  .sc-hero__stat dd b { font-size: 34px; }
+  .sc-hero__scroll { margin-top: 26px; }
+
+  .sc-rail { top: 100px; }
+  .scroll-page .wrap.sc-sheet { scroll-margin-top: 112px; }
+  .sc-chapters .sc-chapter { scroll-margin-top: 168px; padding: 24px 0 18px; }
+  .sc-chapter__year-num { font-size: 40px; }
+
+  .sc-events { --sc-gutter: 20px; --sc-line-x: 4px; }
+  .sc-event::before {
+    top: 22px;
+    width: 11px; height: 11px;
+    left: calc(-1 * var(--sc-gutter) + var(--sc-line-x) - 5px);
+  }
+  .sc-event + .sc-event { margin-top: 14px; }
+  .sc-event__summary { font-size: 13.5px; text-align: left; }
+  .sc-event__sites { margin-top: 12px; padding-top: 10px; }
+}
+
+@media (max-width: 560px) {
+  .sc-sites { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
+   11. reduced-motion：所有动效关闭，终态可见
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  html.sc-js .scroll-page .sc-anim {
+    opacity: 1; transform: none; transition: none;
+  }
+  html.sc-js .sc-hero__scroll i { animation: none; }
+  .sc-bar > i,
+  .sc-rail__link,
+  .sc-rail__dot,
+  .sc-site,
+  .sc-event__card,
+  .sc-event::before,
+  .sc-hero__scroll { transition: none; }
+}

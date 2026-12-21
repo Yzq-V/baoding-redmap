@@ -1,0 +1,6 @@
+/* 全站共用的样式。各块自己的样式写在各自的 static/ 里。 */
+body { margin: 0; font-family: "Microsoft YaHei", sans-serif; line-height: 1.6; }
+.topnav { display: flex; gap: 16px; padding: 10px 20px; background: #f3f3f3; }
+.topnav .right { margin-left: auto; }
+main { max-width: 1100px; margin: 20px auto; padding: 0 20px; }
+.todo { color: #888; }

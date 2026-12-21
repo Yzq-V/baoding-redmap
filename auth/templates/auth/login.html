@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}登录 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('auth.static', filename='auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="auth">
+    <div class="auth__side">
+      <div class="auth__eyebrow">Sign in</div>
+      <h1 class="auth__title">登录</h1>
+      <p class="auth__lead">登录后可以给文物打卡、上传现场照片、写走访感想，你的足迹会按时间排成一条路线。</p>
+      <div class="auth__quote">
+        <p>“抗战的胜利，是人民的胜利。”</p>
+        <span>—— 晋察冀边区革命纪念馆</span>
+      </div>
+    </div>
+
+    <form class="auth__form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="username">用户名</label>
+        <input class="input" id="username" name="username" value="{{ username }}" required autofocus autocomplete="username" placeholder="请输入用户名">
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input class="input" id="password" name="password" type="password" required autocomplete="current-password" placeholder="请输入密码">
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">登录</button>
+      <p class="auth__alt">还没有账号？<a href="{{ url_for('auth.register') }}">注册一个</a></p>
+      <div class="auth__demo" role="note" aria-label="演示账号">
+        <p class="auth__demo-title">演示账号（课程演示环境）</p>
+        <p>普通用户：<code>testuser</code> / <code>test123</code></p>
+        <p>管理员：<code>admin</code> / <code>admin123</code></p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

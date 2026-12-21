@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}参观计划 · 保定红色足迹地图{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('trip.static', filename='trip.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section trip-page">
+  <div class="wrap">
+
+    <nav class="crumb" aria-label="面包屑">
+      <a href="{{ url_for('map.index') }}">地图</a><span aria-hidden="true">/</span><span aria-current="page">参观计划</span>
+    </nav>
+
+    <div class="page-head">
+      <p class="eyebrow">PLAN A VISIT</p>
+      <h1>参观计划</h1>
+      <p class="page-lead">
+        从推荐系统迁移过来的三段式行程规划：先按级别、距离和资料完整度<b>选点</b>，再按天数与节奏<b>分天排程</b>，最后给出<b>补位建议</b>。
+        全程用离线距离估算，不调外部接口，也不假设开馆时间；每一站都能点进详情页看出处。
+      </p>
+    </div>
+
+    {% if error %}
+    <div class="flash flash--warn trip-error" role="alert" aria-live="assertive">{{ error }}</div>
+    {% endif %}
+
+    {% set selected_ids = candidates_selected|map(attribute='id')|list %}
+
+    <form class="trip-form" id="trip-form" method="get" action="{{ url_for('trip.index') }}">
+      <input type="hidden" name="go" value="1">
+
+      <div class="trip-block">
+        <h2 class="trip-block__title"><span class="rule-mark" aria-hidden="true"></span>行程设置</h2>
+        {% set st = settings %}
+        {% include 'trip/_settings.html' %}
+      </div>
+
+      <div class="trip-block">
+        <h2 class="trip-block__title">
+          <span class="rule-mark" aria-hidden="true"></span>候选库
+          <span class="trip-block__hint">已选 <b id="trip-pool-count">{{ candidates_selected|length }}</b> 处 · 可排候选池 {{ pool_size }} 处</span>
+        </h2>
+        <p class="trip-hint">
+          「只排候选库」模式只从下面这些点里排；「全部文物自动选点」模式忽略候选库，由系统从全部文物里自动选点。
+        </p>
+        {% if settings.scope == 'candidate' and candidates_selected|length == 1 %}
+        <p class="trip-hint trip-hint--strong" id="trip-single-hint">
+          当前只排候选库里的这 1 处文物。想一次多排几处，请把上方「候选来源」切到「全部文物自动选点」。
+        </p>
+        {% endif %}
+
+        <div class="trip-pool" id="trip-pool"
+             data-sites-url="{{ sites_json_url }}"
+             data-selected='{{ candidates_selected|tojson }}'>
+          <ul class="trip-chips" id="trip-chips" aria-live="polite">
+            {% for c in candidates_selected %}
+            <li class="trip-chip" data-id="{{ c.id }}">
+              <span class="trip-chip__name">{{ c.name }}</span>
+              <span class="trip-chip__meta">{{ c.county }}{% if c.level_short %} · {{ c.level_short }}{% endif %}</span>
+              <button type="button" class="trip-chip__x" data-remove="{{ c.id }}" aria-label="移除 {{ c.name }}">×</button>
+            </li>
+            {% endfor %}
+          </ul>
+          <p class="trip-pool__empty" id="trip-pool-empty" {% if candidates_selected %}hidden{% endif %}>
+            还没有选择候选文物。可以搜索添加，或留空让系统从全部 {{ pool_size }} 处文物里自动选点。
+          </p>
+
+          <div class="trip-search" id="trip-search" data-sites-url="{{ sites_json_url }}">
+            <label class="trip-search__label" for="trip-search-input">搜索并添加文物</label>
+            <div class="trip-search__row">
+              <input class="input" type="search" id="trip-search-input" placeholder="输入文物名称、县区或级别，如：阜平" autocomplete="off" aria-controls="trip-search-results">
+              <button class="btn btn--ghost" type="button" id="trip-search-btn">搜索</button>
+            </div>
+            <p class="trip-search__msg" id="trip-search-msg" role="status" aria-live="polite"></p>
+            <ul class="trip-search__results" id="trip-search-results" aria-label="候选文物搜索结果" hidden></ul>
+          </div>
+
+          {# 有脚本时由 trip.js 启用并维护；无脚本时保持 disabled，改由下方 checkbox 的 name="site" 提交 #}
+          <input type="hidden" name="sites" id="trip-sites" value="{{ sites_param }}" disabled>
+
+          <details class="trip-pool-fallback" id="trip-pool-fallback">
+            <summary>
+              {% if all_sites is defined and all_sites %}
+              从全部 {{ all_sites|length }} 处文物里勾选候选（未启用脚本时也可用）
+              {% else %}
+              无脚本时在这里勾选 / 取消已选候选
+              {% endif %}
+            </summary>
+            <ul class="trip-pool-list">
+              {% if all_sites is defined and all_sites %}
+                {% for s in all_sites %}
+                <li>
+                  <label class="trip-check">
+                    <input type="checkbox" name="site" value="{{ s.id }}" {% if s.id in selected_ids %}checked{% endif %}>
+                    <span>{{ s.name }}<em>{{ s.county }}{% if s.level_short %} · {{ s.level_short }}{% endif %}</em></span>
+                  </label>
+                </li>
+                {% endfor %}
+              {% else %}
+                {% for c in candidates_selected %}
+                <li>
+                  <label class="trip-check">
+                    <input type="checkbox" name="site" value="{{ c.id }}" checked>
+                    <span>{{ c.name }}<em>{{ c.county }}{% if c.level_short %} · {{ c.level_short }}{% endif %}</em></span>
+                  </label>
+                </li>
+                {% endfor %}
+              {% endif %}
+            </ul>
+          </details>
+        </div>
+      </div>
+
+      <div class="trip-actions">
+        <button class="btn btn--primary" type="submit">生成计划</button>
+        <a class="btn btn--ghost" href="{{ url_for('trip.index') }}">重置</a>
+        <span class="trip-actions__hint">候选池 {{ pool_size }} 处可排</span>
+      </div>
+    </form>
+
+    {% if plan %}
+    <div class="trip-result-wrap">
+      {% set result_title = '行程预览' %}
+      {% set result_id = 'trip-result-title' %}
+      {% set suggest_mode = 'get' %}
+      {% set suggest_action = url_for('trip.index') %}
+      {% set suggest_params = {
+        'go': '1',
+        'origin': settings.origin_key,
+        'days': settings.days,
+        'start': settings.start_time,
+        'end': settings.end_time,
+        'pace': settings.pace,
+        'mode': settings.mode,
+        'scope': settings.scope,
+        'level': ('gj' if settings.only_national else ''),
+        'prefer': ('1' if settings.prefer_intro else '')
+      } %}
+      {% include 'trip/_plan.html' %}
+    </div>
+
+    <div class="trip-save">
+      {% if logged_in %}
+      <form method="post" action="{{ url_for('trip.save') }}" class="trip-save__form">
+        <h2 class="trip-block__title"><span class="rule-mark" aria-hidden="true"></span>保存这份行程</h2>
+        <input type="hidden" name="origin" value="{{ settings.origin_key }}">
+        <input type="hidden" name="days" value="{{ settings.days }}">
+        <input type="hidden" name="start" value="{{ settings.start_time }}">
+        <input type="hidden" name="end" value="{{ settings.end_time }}">
+        <input type="hidden" name="pace" value="{{ settings.pace }}">
+        <input type="hidden" name="mode" value="{{ settings.mode }}">
+        <input type="hidden" name="scope" value="{{ settings.scope }}">
+        {% if settings.only_national %}<input type="hidden" name="level" value="gj">{% endif %}
+        {% if settings.prefer_intro %}<input type="hidden" name="prefer" value="1">{% endif %}
+        <input type="hidden" name="sites" value="{{ sites_param }}">
+        <div class="trip-save__row">
+          <label class="field trip-save__title">
+            <span class="field__label">行程名称（可选）</span>
+            <input class="input" type="text" name="title" maxlength="100" placeholder="默认：保定红色足迹 · {{ settings.days }}日计划">
+          </label>
+          <button class="btn btn--primary" type="submit">保存这个行程</button>
+        </div>
+        <p class="trip-hint">保存后可以随时回来重排、生成分享链接或导出海报。</p>
+      </form>
+      {% else %}
+      <div class="trip-save__guest">
+        <h2 class="trip-block__title"><span class="rule-mark" aria-hidden="true"></span>保存这份行程</h2>
+        <p>登录后可以把这份行程保存下来，随时回来重排、分享或导出海报。</p>
+        <a class="btn btn--primary" href="{{ url_for('auth.login', next=url_for('trip.index')) }}">登录后保存</a>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="trip-note trip-note--solo">
+      <p><b>怎么估的</b>　停留时长按级别取固定值（全国重点 60 分钟、省级 45、市级 40、县级 30）；路上时间按球面距离乘绕路系数、自驾 45 km/h / 步行 4.5 km/h 估算。名录未收录开放时间，本计划不假设开馆，出发前请先确认。</p>
+      <p><b>费用说明</b>　各文物点门票价格在公开渠道查不到，本计划只估算参观与路上时间，不估算费用，也不编造票价。</p>
+    </div>
+    {% if not logged_in %}
+    <div class="trip-save">
+      <div class="trip-save__guest">
+        <h2 class="trip-block__title"><span class="rule-mark" aria-hidden="true"></span>保存这份行程</h2>
+        <p>登录后可以把生成的行程保存下来，随时回来重排、分享或导出海报。</p>
+        <a class="btn btn--primary" href="{{ url_for('auth.login', next=url_for('trip.index')) }}">登录后保存</a>
+      </div>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    {% if logged_in %}
+    <section class="trip-mine" aria-labelledby="trip-mine-title">
+      <div class="trip-mine__head">
+        <h2 class="trip-mine__title" id="trip-mine-title">我的行程</h2>
+        <a class="btn btn--ghost btn--sm" href="{{ url_for('trip.trips') }}">查看全部 →</a>
+      </div>
+      {% if my_trips %}
+      <ul class="trip-mine__list">
+        {% for t in my_trips %}
+        <li class="trip-mine__item">
+          <a href="{{ url_for('trip.detail', trip_id=t.trip_id) }}">
+            <b>{{ t.title }}</b>
+            <span>{{ t.days }} 天 · {{ t.pace_label }} · {{ t.stops }} 站 · {{ t.updated_at or t.created_at }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="trip-hint">还没有保存过行程。生成计划后点「保存这个行程」就会出现在这里。</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <div class="trip-links">
+      <a class="btn btn--ghost" href="{{ url_for('lines.index') }}">查看主题线路 →</a>
+      <a class="btn btn--ghost" href="{{ url_for('lines.timeline') }}">查看历史时间线 →</a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('trip.static', filename='trip.js') }}" defer></script>
+{% endblock %}

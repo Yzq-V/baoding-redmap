@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}{{ line.title }} · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('lines.static', filename='route.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <nav class="crumb">
+    <a href="{{ url_for('lines.index') }}">主题线路</a><span>/</span><span>{{ line.title }}</span>
+  </nav>
+
+  <header class="rt-head">
+    <div class="rt-head__no">Route {{ line.no }}</div>
+    <h1 class="rt-head__title">{{ line.title }}</h1>
+    <p class="rt-head__sub">{{ line.subtitle }}</p>
+    <p class="rt-head__lead">{{ line.lead }}</p>
+
+    <div class="rt-head__nums">
+      <div><b>{{ stations | length }}</b><span>站</span></div>
+      <div><b>{{ stats.km }}</b><span>公里</span></div>
+      <div><b>{{ stats.hours }}</b><span>小时</span></div>
+      <div><b>{{ stats.stay_min }}</b><span>分钟停留</span></div>
+    </div>
+  </header>
+
+  <div class="rt-map" id="route-map" data-path='{{ stats.path | tojson }}'></div>
+
+  <ol class="rt-stations">
+    {% for st in stations %}
+    <li class="rt-station{% if st.visited %} is-visited{% endif %}" data-text="{{ st.site.name }}。{{ st.note }}">
+      <div class="rt-station__no">{{ '%02d' % st.no }}</div>
+
+      <div class="rt-station__body">
+        <div class="rt-station__head">
+          <h2>
+            <a href="{{ url_for('browse.site_detail', site_id=st.site.id) }}">{{ st.site.name }}</a>
+          </h2>
+          <span class="rt-station__stay">建议 {{ st.stay }} 分钟</span>
+        </div>
+
+        <div class="rt-station__tags">
+          <span class="tag">{{ st.site.county }}</span>
+          <span class="tag">{{ st.site.category }}</span>
+          <span class="tag tag--ink">{{ st.site.level }}</span>
+          {% if st.visited %}<span class="tag tag--solid">已打卡</span>{% endif %}
+        </div>
+
+        <p class="rt-station__note">{{ st.note }}</p>
+
+        {% if st.intro %}
+        <p class="rt-station__intro">{{ st.intro.summary[:120] }}{% if st.intro.summary | length > 120 %}…{% endif %}</p>
+        {% endif %}
+
+        <div class="rt-station__ops">
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('browse.site_detail', site_id=st.site.id) }}">进详情页</a>
+          {% if not st.visited %}
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('footprint.checkin', site_id=st.site.id) }}">记一次</a>
+          {% endif %}
+          <a class="btn btn--ghost btn--sm" href="{{ url_for('trip.index', site_id=st.site.id) }}">加入参观计划</a>
+          <button class="btn btn--ghost btn--sm js-speak" type="button"
+                  data-speak="{{ st.site.name }}。{{ st.note }}">朗读这一站</button>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <div class="rt-tail">
+    <button class="btn btn--primary js-speak-all" type="button">依次朗读整条线路</button>
+    <button class="btn btn--ghost js-speak-stop" type="button">停止</button>
+    {% if logged_in %}
+    <a class="btn btn--gold" href="{{ url_for('footprint.index') }}">去打卡，攒这一条线</a>
+    {% else %}
+    <a class="btn btn--gold" href="{{ url_for('auth.login', next=url_for('lines.line_detail', key=line.key)) }}">登录后可以打卡</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script>
+(function () {
+  // ---------- 地图：把站点按顺序连成一条线 ----------
+  var el = document.getElementById('route-map');
+  if (!el || !window.L) return;
+
+  var path = [];
+  try { path = JSON.parse(el.dataset.path || '[]'); } catch (e) { path = []; }
+  if (!path.length) { el.style.display = 'none'; return; }
+
+  var map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+    subdomains: ['1', '2', '3', '4'],
+    attribution: '底图 &copy; 高德地图　点位与线路为本组整理',
+    maxZoom: 18
+  }).addTo(map);
+
+  var latlngs = path.map(function (p) { return [p[1], p[0]]; });
+
+  L.polyline(latlngs, {
+    color: '#8C1A1D', weight: 2.5, opacity: .85, dashArray: '6 5'
+  }).addTo(map);
+
+  latlngs.forEach(function (ll, i) {
+    L.marker(ll, {
+      icon: L.divIcon({
+        className: 'rt-pin',
+        html: '<span>' + (i + 1) + '</span>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      })
+    }).addTo(map).bindTooltip('第 ' + (i + 1) + ' 站', { direction: 'top', offset: [0, -12] });
+  });
+
+  map.fitBounds(latlngs, { padding: [40, 40] });
+
+  // ---------- 朗读：浏览器自带语音合成 ----------
+  var synth = window.speechSynthesis;
+  var canSpeak = !!synth;
+
+  function pickVoice() {
+    var vs = synth.getVoices() || [];
+    return vs.filter(function (v) { return /zh|Chinese/i.test(v.lang); })[0] || null;
+  }
+
+  function speak(text, onend) {
+    if (!canSpeak || !text) { if (onend) onend(); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.95;
+    var v = pickVoice();
+    if (v) u.voice = v;
+    if (onend) u.onend = onend;
+    synth.speak(u);
+  }
+
+  document.querySelectorAll('.js-speak').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!canSpeak) { alert('这个浏览器不支持语音朗读，请用 Edge 或 Chrome。'); return; }
+      synth.cancel();
+      speak(btn.dataset.speak || '');
+    });
+  });
+
+  var allBtn = document.querySelector('.js-speak-all');
+  var stopBtn = document.querySelector('.js-speak-stop');
+
+  if (allBtn) {
+    allBtn.addEventListener('click', function () {
+      if (!canSpeak) { alert('这个浏览器不支持语音朗读，请用 Edge 或 Chrome。'); return; }
+      synth.cancel();
+      var nodes = Array.prototype.slice.call(document.querySelectorAll('.rt-station'));
+      var i = 0;
+      (function next() {
+        if (i >= nodes.length) return;
+        var node = nodes[i++];
+        node.classList.add('is-speaking');
+        speak(node.dataset.text || '', function () {
+          node.classList.remove('is-speaking');
+          next();
+        });
+      })();
+    });
+  }
+
+  if (stopBtn) {
+    stopBtn.addEventListener('click', function () {
+      if (canSpeak) synth.cancel();
+      document.querySelectorAll('.rt-station.is-speaking')
+        .forEach(function (n) { n.classList.remove('is-speaking'); });
+    });
+  }
+
+  // 有的浏览器 voices 是异步加载的
+  if (canSpeak && synth.getVoices().length === 0) {
+    synth.addEventListener('voiceschanged', function () { pickVoice(); });
+  }
+})();
+</script>
+{% endblock %}

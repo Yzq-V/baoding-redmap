@@ -1,0 +1,256 @@
+/* ============================================================
+   home.css —— 首页（红金党性风）
+   首屏：深红黑底 + 巨幅宋体 + 金色细线
+   下方：纸底数据条 + 三入口
+   ============================================================ */
+
+/* ---------------- 首屏 ---------------- */
+.hero {
+  position: relative;
+  background: var(--dark);
+  color: var(--on-dark);
+  padding: clamp(64px, 12vh, 148px) 0 clamp(52px, 8vh, 104px);
+  border-bottom: 3px solid var(--gold-500);
+  overflow: hidden;
+}
+
+/* 顶部极细金线，营造"装裱"感 */
+.hero::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,162,39,.55), transparent);
+}
+
+/* 右上角极淡的大字水印，不做发光；js-motion 下极轻地上下浮动（096） */
+.hero::after {
+  content: "1937";
+  position: absolute; right: clamp(-20px, 2vw, 40px); top: 12%;
+  font-family: var(--font-serif); font-size: clamp(120px, 22vw, 320px);
+  line-height: 1; letter-spacing: -.04em;
+  color: rgba(201, 162, 39, .05);
+  pointer-events: none; user-select: none;
+}
+html.js-motion .hero::after {
+  animation: heroFloat 3.2s var(--ease-in-out) infinite alternate;
+}
+@keyframes heroFloat {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-7px); }
+}
+
+.hero .wrap { position: relative; z-index: 1; }
+/* 首页 hero 轻微视差（016）：滚动时前景内容缓慢上移，位移 ≤ 40px，仅桌面精确指针由 motion.js 赋值 */
+html.js-motion .hero .wrap {
+  transform: translateY(calc(var(--hero-py, 0) * -1px));
+}
+@media (hover: none), (max-width: 899px) {
+  html.js-motion .hero .wrap { transform: none; }
+}
+
+.hero__eyebrow {
+  display: flex; align-items: center; gap: var(--sp-3);
+  font-size: var(--fs-2); letter-spacing: .26em; text-transform: uppercase;
+  color: var(--gold-400); margin-bottom: var(--sp-5);
+}
+.hero__eyebrow::before {
+  content: ""; width: 40px; height: 1px; background: var(--gold-500);
+}
+
+/* 登录态欢迎语（第 4 轮）：持久显示在 hero 眉题下方，匿名不渲染；390 下不挤不溢出 */
+.hero__welcome {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  margin: calc(var(--sp-5) * -0.5) 0 var(--sp-5);
+  padding: 4px 12px;
+  font-size: var(--fs-3);
+  letter-spacing: .06em;
+  color: var(--gold-300);
+  background: rgba(201, 162, 39, .1);
+  border: 1px solid rgba(201, 162, 39, .35);
+  border-radius: var(--r-sm);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.hero__welcome::before {
+  content: ""; width: 6px; height: 6px; background: var(--gold-400);
+  transform: rotate(45deg); flex: none;
+}
+@media (max-width: 520px) {
+  .hero__welcome { font-size: var(--fs-2); padding: 3px 10px; }
+}
+
+.hero-title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-8);
+  line-height: 1.02;
+  letter-spacing: .01em;
+  color: #FBF6EC;
+  margin: 0 0 var(--sp-5);
+  font-weight: 700;
+}
+
+/* 逐行揭幕：默认直接可见；只有脚本接管（html.js-motion）时才隐藏并播放动画 */
+.hero-title .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.hero-title .line > span { display: block; }
+html.js-motion .hero-title .line > span {
+  transform: translateY(106%);
+  animation: lineUp .62s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+html.js-motion .hero-title .line:nth-child(2) > span { animation-delay: .08s; }
+/* 动画播完（或兜底超时）后由 motion.js 落定，防止过渡被打断时停在半截 */
+html.js-motion .hero-title.is-settled .line > span { animation: none; transform: none; }
+
+@keyframes lineUp { to { transform: translateY(0); } }
+
+/* 标题里的红色强调（一小块，不是整句） */
+.hero-title em {
+  font-style: normal;
+  color: var(--red-500);
+  position: relative;
+}
+.hero-title em::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: .04em; height: 3px;
+  background: var(--red-500); opacity: .85;
+}
+
+.hero__lead {
+  font-size: var(--fs-5);
+  line-height: 1.9;
+  color: rgba(243, 234, 218, .78);
+  max-width: 32em;
+  margin: 0 0 var(--sp-6);
+}
+.hero__lead b { color: var(--gold-300); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* 引导句里关键数字的暖金荧光笔（048）：默认画好；有 JS 时先收起，进入首屏后从左划出 */
+.hero__lead b { position: relative; z-index: 0; }
+.hero__lead b::after {
+  content: ""; position: absolute; left: -.06em; right: -.06em; bottom: .08em; height: .5em;
+  background: linear-gradient(90deg, rgba(201, 162, 39, .34), rgba(201, 162, 39, .16));
+  z-index: -1; transform-origin: left center;
+}
+html.js-motion .hero__lead b::after {
+  transform: scaleX(0);
+  transition: transform .7s var(--ease-out);
+}
+html.js-motion .hero__lead.is-highlighted b::after { transform: scaleX(1); }
+
+.hero__actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+
+.hero__actions .btn--primary {
+  background: var(--red-700); border-color: var(--red-700);
+}
+.hero__actions .btn--primary:hover { background: var(--red-600); border-color: var(--red-600); }
+.hero__actions .btn--gold { color: var(--gold-300); border-color: rgba(201,162,39,.6); }
+.hero__actions .btn--gold:hover { background: var(--gold-500); color: #2A1E05; }
+
+/* 首屏底部信息行 */
+.hero__meta {
+  display: flex; gap: var(--sp-6); flex-wrap: wrap;
+  margin-top: var(--sp-8); padding-top: var(--sp-4);
+  border-top: 1px solid rgba(201, 162, 39, .22);
+  font-size: var(--fs-2); color: rgba(185, 169, 143, .8); letter-spacing: .08em;
+}
+.hero__meta span { display: flex; align-items: center; gap: var(--sp-2); }
+.hero__meta i {
+  display: inline-block; width: 5px; height: 5px;
+  background: var(--gold-500); transform: rotate(45deg); flex: none;
+}
+
+/* ---------------- 数据条 ---------------- */
+.stats {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: var(--sp-6) 0;
+}
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-4);
+}
+.stat { display: flex; flex-direction: column; gap: 4px; position: relative; padding-left: var(--sp-4); }
+.stat::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px;
+  background: var(--red-700);
+  transform-origin: top center;
+}
+/* 竖线描绘：进入视口后自上而下展开（092）；无 JS 时直接完整可见 */
+html.js-motion .stat::before {
+  transform: scaleY(0);
+  transition: transform .55s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.js-motion .stats-grid.is-drawn .stat::before { transform: scaleY(1); }
+.stat-num {
+  font-family: var(--font-serif); font-size: var(--fs-7); line-height: 1;
+  color: var(--red-700); font-variant-numeric: tabular-nums; font-weight: 700;
+}
+/* 数字落定回弹：仅脚本把数值写完后（.is-landed）触发一次（046） */
+html.js-motion .stat-num { align-self: flex-start; transform-origin: 0 50%; }
+.stat-num.is-landed { animation: countLand .36s var(--ease-out) 1; }
+@keyframes countLand {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  75% { transform: scale(.985); }
+  100% { transform: scale(1); }
+}
+.stat-label { font-size: var(--fs-2); color: var(--ink-3); letter-spacing: .06em; }
+
+/* ---------------- 三入口 ---------------- */
+.entries { padding: var(--sp-8) 0 var(--sp-4); }
+.entries-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-4); }
+
+.entry {
+  position: relative; display: block; padding: var(--sp-6) var(--sp-5);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red-700);
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  color: var(--ink);
+  transition: transform .35s var(--ease-out), border-color .35s, background .35s, box-shadow .35s;
+}
+.entry:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-500);
+  border-top-color: var(--red-500);
+  background: #FFFDF8;
+  text-decoration: none; color: var(--ink);
+}
+
+.entry-no {
+  font-family: var(--font-mono); font-size: var(--fs-1);
+  letter-spacing: .18em; color: var(--gold-700);
+}
+.entry h2 { font-size: var(--fs-5); margin: var(--sp-3) 0 var(--sp-2); letter-spacing: .04em; }
+.entry p { font-size: var(--fs-3); color: var(--ink-2); line-height: 1.9; margin: 0 0 var(--sp-4); }
+.entry-go { font-size: var(--fs-3); color: var(--red-700); font-weight: 600; letter-spacing: .06em; }
+.entry:hover .entry-go { color: var(--red-500); }
+
+/* ---------------- 说明条 ---------------- */
+.notice {
+  margin: var(--sp-8) 0 0; padding: var(--sp-5);
+  background: var(--paper-3); border-left: 3px solid var(--gold-500);
+  font-size: var(--fs-3); color: var(--ink-2); line-height: 1.95;
+}
+.notice b { color: var(--red-700); }
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .entries-grid { grid-template-columns: 1fr; }
+  .hero::after { display: none; }
+}
+
+@media (max-width: 520px) {
+  /* 390 宽屏首屏：收紧首屏上下留白，让统计条两行都落在第一屏内 */
+  .hero { padding-top: var(--sp-6); padding-bottom: var(--sp-6); }
+  .hero__lead { font-size: var(--fs-4); }
+  .stat-num { font-size: var(--fs-6); }
+  .hero__meta { gap: var(--sp-4); margin-top: var(--sp-6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion .hero-title .line > span,
+  .hero-title .line > span { transform: none; animation: none; }
+  .hero::after { display: none; }
+  html.js-motion .hero__lead b::after { transform: none; transition: none; }
+  html.js-motion .stat::before { transform: none; transition: none; }
+  html.js-motion .stat-num.is-landed { animation: none; }
+}

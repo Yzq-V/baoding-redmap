@@ -1,0 +1,314 @@
+/* ============================================================
+   后台样式 —— 管理与统计
+   统计卡、分布条形图、数据表格、照片墙
+   ============================================================ */
+
+/* ---------- 统计卡 ---------- */
+.ad-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 0;
+  margin: 24px 0 32px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+
+.ad-card {
+  padding: 18px 16px 16px;
+  background: var(--paper-2);
+}
+
+.ad-card__n {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--red-700);
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-card__l {
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+}
+
+/* ---------- 实体入口 ---------- */
+.ad-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.ad-nav__item {
+  display: block;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  transition: border-color var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+
+.ad-nav__item:hover {
+  border-color: var(--red-700);
+  transform: translateY(-2px);
+}
+
+.ad-nav__item b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.ad-nav__item span {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* ---------- 小标题 ---------- */
+.ad-h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ad-h2__hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+/* ---------- 分布条形图 ---------- */
+.ad-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-bottom: 44px;
+}
+
+.ad-chart h3 {
+  margin: 0 0 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--ink-2);
+}
+
+.ad-bars { display: flex; flex-direction: column; gap: 7px; }
+
+.ad-bar {
+  display: grid;
+  grid-template-columns: 116px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.ad-bar__k {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+}
+
+.ad-bar__track {
+  height: 8px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+
+.ad-bar__track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--red-800), var(--red-500));
+  transition: width 720ms var(--ease-out);
+}
+
+.ad-bar__v {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 表格 ---------- */
+.ad-tablewrap { overflow-x: auto; border: 1px solid var(--line); }
+
+.ad-table { margin: 0; }
+
+.ad-table th {
+  white-space: nowrap;
+  background: var(--paper-3);
+}
+
+.ad-table td { vertical-align: top; }
+
+.ad-id {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.ad-clip {
+  max-width: 280px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ad-ops {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.ad-ops a { font-size: 13px; }
+
+.ad-ops form { display: inline; margin: 0; }
+
+.ad-ops__del {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--red-700);
+  cursor: pointer;
+}
+
+.ad-ops__del:hover { text-decoration: underline; }
+
+.ad-ops__head { width: 120px; }
+
+/* ---------- 工具栏 ---------- */
+.ad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.ad-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.ad-search .input { max-width: 320px; }
+
+/* ---------- 表单 ---------- */
+.ad-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 44px;
+}
+
+.ad-form--upload { grid-template-columns: minmax(0, 1fr); }
+
+.ad-form__main { min-width: 0; }
+
+.ad-form__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ad-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+
+/* ---------- 照片墙 ---------- */
+.ad-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.ad-photo {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.ad-photo img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  filter: saturate(.92);
+  transition: filter var(--dur-3) var(--ease-out);
+}
+
+.ad-photo:hover img { filter: saturate(1.04) contrast(1.03); }
+
+.ad-photo figcaption {
+  padding: 10px 12px 12px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+.ad-photo figcaption b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ad-photo figcaption form { margin-top: 8px; }
+
+/* ---------- 空状态 ---------- */
+.ad-empty {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  border: 1px dashed var(--line);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 980px) {
+  .ad-charts { grid-template-columns: 1fr; gap: 24px; }
+  .ad-form { grid-template-columns: 1fr; gap: 24px; }
+  .ad-upload-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .ad-cards { grid-template-columns: repeat(2, 1fr); }
+  .ad-bar { grid-template-columns: 72px 1fr 30px; }
+  .ad-ops { gap: 8px; }
+}
+
+/* 统计卡：用右下描边分隔，空位不再露出底色 */
+.ad-stat {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ad-stat:nth-child(9n) { border-right: none; }

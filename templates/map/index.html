@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}地图 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/MarkerCluster.Default.css') }}">
+<link rel="stylesheet" href="{{ url_for('map.static', filename='map.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="map-page">
+
+  <aside class="map-panel" id="panel">
+    <div class="map-panel__head">
+      <div class="map-panel__eyebrow">Map · {{ total }} Sites</div>
+      <h1 class="map-panel__title">文物分布</h1>
+      <p class="map-panel__hint">点标记看名称、级别、县区与类别；点「查看详情」进单处页面。</p>
+    </div>
+
+    <div class="map-panel__filters">
+      <div class="field">
+        <label for="f-q">关键词</label>
+        <input class="input" type="text" id="f-q" value="{{ initial.q }}" placeholder="文物名 / 县区 / 地址 / 标签" maxlength="50">
+      </div>
+      <div class="field">
+        <label for="f-county">县区</label>
+        <select class="select" id="f-county">
+          <option value="">全部县区</option>
+          {% for c in counties %}<option value="{{ c }}" {% if c == initial.county %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-level">级别</label>
+        <select class="select" id="f-level">
+          <option value="">全部级别</option>
+          {% for l in levels %}<option value="{{ l }}" {% if l == initial.level %}selected{% endif %}>{{ l }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-cat">类别</label>
+        <select class="select" id="f-cat">
+          <option value="">全部类别</option>
+          {% for c in cats %}<option value="{{ c }}" {% if c == initial.category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="map-checks">
+        <label class="cbx"><input type="checkbox" id="f-precise" {% if initial.precise %}checked{% endif %}><span>只看精确定位</span></label>
+        {% if session.get('user_id') %}
+        <label class="cbx"><input type="checkbox" id="f-visited" {% if initial.visited %}checked{% endif %}><span>只看我去过的</span></label>
+        {% endif %}
+      </div>
+      <button class="btn btn--primary btn--block" id="f-apply" type="button">应用筛选</button>
+      <button class="btn btn--ghost btn--block" id="f-reset" type="button">重置</button>
+    </div>
+
+    <div class="map-panel__stat">
+      <span id="stat-count">{{ total }}</span> 处已定位
+      <span class="map-panel__sep">·</span>
+      <span id="stat-hint">按县区聚合</span>
+    </div>
+
+    <div class="map-legend">
+      <div><i class="dot dot--solid"></i> POI 精确定位</div>
+      <div><i class="dot dot--ring"></i> 仅定位到县区</div>
+      {% if session.get('user_id') %}<div><i class="dot dot--gold"></i> 我已去过</div>{% endif %}
+    </div>
+
+    <a class="btn btn--gold btn--block" href="{{ url_for('trip.index') }}" style="margin-top:var(--sp-4)">去规划 →</a>
+  </aside>
+
+  <div class="map-stage">
+    <div id="map" class="map-stage__canvas"></div>
+    <button class="map-locate" id="btn-locate" type="button" title="回到保定全域">全域视图</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet.markercluster.js') }}"></script>
+<script>
+  window.MAP_CONFIG = {
+    center: [{{ center[0] }}, {{ center[1] }}],
+    zoom: {{ zoom }},
+    markersUrl: "{{ url_for('map.markers') }}",
+    initial: {{ initial | tojson }}
+  };
+</script>
+<script src="{{ url_for('map.static', filename='map.js') }}"></script>
+{% endblock %}

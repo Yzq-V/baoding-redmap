@@ -1,0 +1,567 @@
+/* ============================================================
+   主题线路与红色护照
+   ============================================================ */
+
+.wrap--wide { max-width: 1180px; }
+
+/* ---------- 线路总览：元信息条 ---------- */
+.rt-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 26px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.rt-meta b { color: var(--red-700); font-size: 15px; }
+.rt-meta__sep { color: var(--line-2); }
+.rt-meta a { color: var(--red-700); border-bottom: 1px solid rgba(140, 26, 29, .28); }
+
+/* ---------- 线路卡 ---------- */
+.rt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.rt-card {
+  position: relative;
+  display: block;
+  padding: 24px 24px 20px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red-700);
+  background: var(--paper-2);
+  color: var(--ink);
+  transition: border-color var(--dur-2) var(--ease-out),
+              transform var(--dur-2) var(--ease-out),
+              box-shadow var(--dur-2) var(--ease-out);
+}
+
+.rt-card:hover {
+  border-color: var(--gold-500);
+  border-top-color: var(--gold-500);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px -18px rgba(78, 11, 13, .5);
+}
+
+.rt-card.is-done { border-top-color: var(--gold-500); }
+
+.rt-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.rt-card__no {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: var(--gold-600);
+}
+
+.rt-card__theme {
+  padding: 2px 8px;
+  border: 1px solid var(--line-2);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+}
+
+.rt-card__title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.rt-card__sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.rt-card__nums {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.rt-card__nums b {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--red-700);
+}
+
+.rt-card__counties {
+  min-height: 18px;
+  margin-bottom: 16px;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+
+.rt-card__foot { display: flex; align-items: center; gap: 10px; }
+
+.rt-progress {
+  flex: 1;
+  height: 3px;
+  background: var(--paper-3);
+}
+
+.rt-progress i {
+  display: block;
+  height: 100%;
+  background: var(--red-700);
+}
+
+.rt-progress__t {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* 小印章 */
+.rt-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1.5px solid var(--red-700);
+  color: var(--red-700);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: .16em;
+  transform: rotate(-2deg);
+}
+
+.rt-stamp--sm { padding: 2px 8px; font-size: 11px; }
+
+/* ---------- 线路详情：头部 ---------- */
+.rt-head {
+  padding: 8px 0 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+
+.rt-head__no {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .18em;
+  color: var(--gold-600);
+  text-transform: uppercase;
+}
+
+.rt-head__title {
+  margin: 10px 0 8px;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 4.2vw, 46px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .01em;
+}
+
+.rt-head__sub {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--red-700);
+  letter-spacing: .04em;
+}
+
+.rt-head__lead {
+  max-width: 760px;
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--ink-2);
+}
+
+.rt-head__nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.rt-head__nums > div {
+  padding: 14px 26px 0 0;
+  margin-right: 26px;
+  border-right: 1px solid var(--line);
+}
+
+.rt-head__nums > div:last-child { border-right: 0; }
+
+.rt-head__nums b {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--red-700);
+  margin-right: 5px;
+}
+
+.rt-head__nums span { font-size: 12px; color: var(--ink-3); }
+
+/* ---------- 线路地图 ---------- */
+.rt-map {
+  height: 380px;
+  margin-bottom: 36px;
+  border: 1px solid var(--line);
+  background: var(--paper-3);
+}
+
+.rt-map .leaflet-tile-pane {
+  filter: saturate(.5) contrast(1.06) sepia(.16) brightness(1.03);
+}
+
+.rt-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--paper-2);
+  border-radius: 50%;
+  background: var(--red-700);
+  box-shadow: 0 2px 8px -2px rgba(78, 11, 13, .7);
+}
+
+.rt-pin span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ---------- 站点列表 ---------- */
+.rt-stations {
+  list-style: none;
+  margin: 0 0 40px;
+  padding: 0;
+  counter-reset: station;
+}
+
+.rt-station {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 24px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+  transition: background var(--dur-2) var(--ease-out);
+}
+
+.rt-station:last-child { border-bottom: 1px solid var(--line); }
+
+.rt-station.is-speaking { background: var(--paper-3); }
+
+.rt-station__no {
+  font-family: var(--font-serif);
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--line-2);
+  letter-spacing: -.02em;
+  padding-top: 2px;
+}
+
+.rt-station.is-visited .rt-station__no { color: var(--gold-500); }
+
+.rt-station__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rt-station__head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.rt-station__head h2 a { color: var(--ink); }
+.rt-station__head h2 a:hover { color: var(--red-700); }
+
+.rt-station__stay {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.rt-station__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+
+.rt-station__note {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.rt-station__intro {
+  margin: 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--gold-500);
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+
+.rt-station__ops { display: flex; gap: 10px; }
+
+/* ---------- 底部操作 ---------- */
+.rt-tail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 44px;
+}
+
+/* ---------- 说明块 ---------- */
+.rt-note {
+  margin: 8px 0 20px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold-500);
+  background: var(--paper-2);
+}
+
+.rt-note h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rt-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+
+/* ---------- 红色护照 ---------- */
+.pp-login {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  margin-bottom: 32px;
+  border: 1px dashed var(--line-2);
+  background: var(--paper-2);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.pp-summary {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 22px 0 26px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pp-summary__n {
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--red-700);
+}
+
+.pp-summary__n span {
+  font-size: 20px;
+  color: var(--ink-3);
+  margin-left: 2px;
+}
+
+.pp-summary__t { font-size: 14px; color: var(--ink-2); line-height: 1.8; }
+
+.pp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 18px;
+  margin: 26px 0 40px;
+}
+
+.pp-item {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.pp-item.is-stamped { border-color: var(--gold-500); }
+
+/* 印章本体 */
+.pp-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border: 2px dashed var(--line-2);
+  border-radius: 50%;
+  color: var(--ink-3);
+  transform: rotate(-4deg);
+  transition: all var(--dur-3) var(--ease-out);
+}
+
+.pp-item.is-stamped .pp-seal {
+  border: 3px double var(--red-700);
+  color: var(--red-700);
+  background: rgba(200, 16, 46, .04);
+  transform: rotate(-8deg);
+}
+
+.pp-seal__main {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.2;
+}
+
+.pp-seal__pct {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pp-seal__pct i { font-size: 13px; font-style: normal; }
+
+.pp-seal__sub {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.pp-info__no {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  color: var(--gold-600);
+  text-transform: uppercase;
+}
+
+.pp-info h2 {
+  margin: 6px 0 4px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pp-info h2 a { color: var(--ink); }
+.pp-info h2 a:hover { color: var(--red-700); }
+
+.pp-info p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+.pp-bar {
+  height: 3px;
+  background: var(--paper-3);
+}
+
+.pp-bar i { display: block; height: 100%; background: var(--red-700); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 860px) {
+  .rt-grid { grid-template-columns: 1fr; }
+  .rt-map { height: 300px; }
+  .rt-station { grid-template-columns: 52px minmax(0, 1fr); gap: 16px; }
+  .rt-station__no { font-size: 28px; }
+  .rt-head__nums > div { padding-right: 16px; margin-right: 16px; }
+  .pp-grid { grid-template-columns: 1fr; }
+  .pp-item { grid-template-columns: 84px minmax(0, 1fr); }
+  .pp-seal { width: 78px; height: 78px; }
+}
+
+/* ---------- 时间线（/route/timeline） ---------- */
+.rt-tabs { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
+.rt-tab {
+  padding: 6px 16px; font-size: var(--fs-3);
+  color: var(--ink-2); border: 1px solid var(--line);
+  background: var(--paper-2); border-radius: var(--r-sm);
+}
+.rt-tab:hover { border-color: var(--red-500); color: var(--red-700); }
+.rt-tab.is-on { background: var(--red-700); border-color: var(--red-700); color: #fff; }
+
+.hist-year {
+  display: flex; align-items: baseline; gap: var(--sp-3);
+  margin: var(--sp-7) 0 var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+.hist-year__n {
+  font-family: var(--font-serif); font-size: var(--fs-7);
+  color: var(--red-700); letter-spacing: .02em; line-height: 1;
+}
+.hist-year__c { font-size: var(--fs-2); color: var(--ink-3); font-family: var(--font-mono); }
+
+.hist-list { list-style: none; margin: 0; padding: 0; }
+.hist-ev {
+  display: grid; grid-template-columns: 190px 1fr; gap: var(--sp-5);
+  padding: var(--sp-5) 0;
+  border-bottom: 1px dashed var(--line);
+}
+.hist-ev:last-child { border-bottom: 0; }
+.hist-ev__when { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+.hist-ev__date { font-family: var(--font-mono); font-size: var(--fs-3); color: var(--red-700); }
+.hist-ev__county { font-size: var(--fs-2); color: var(--ink-3); }
+.hist-ev__body h3 {
+  font-family: var(--font-serif); font-size: var(--fs-5);
+  color: var(--ink); margin-bottom: var(--sp-2);
+}
+.hist-ev__body p { font-size: var(--fs-3); color: var(--ink-2); line-height: 1.95; text-align: justify; }
+.hist-ev__sites { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: var(--sp-3); }
+.hist-ev__label { font-size: var(--fs-1); color: var(--ink-3); letter-spacing: .06em; }
+.hist-ev__src {
+  margin-top: var(--sp-3); padding-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-1); color: var(--ink-3);
+}
+.hist-ev__src a { color: var(--red-700); border-bottom: 1px solid var(--red-300); }
+@media (max-width: 760px) {
+  .hist-ev { grid-template-columns: 1fr; gap: var(--sp-2); }
+}
+
+/* ---------- 移动端（≤640）---------- */
+@media (max-width: 640px) {
+  .pp-login { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .pp-login .btn { width: 100%; }
+  .pp-summary { flex-wrap: wrap; gap: 10px; padding: 16px 0 18px; }
+  .pp-summary__n { font-size: 36px; }
+  .rt-meta { flex-wrap: wrap; gap: 6px 10px; }
+  .rt-card { padding: 18px 16px 16px; }
+  .rt-card__foot { flex-wrap: wrap; gap: 8px; }
+  .rt-card__nums { flex-wrap: wrap; gap: 12px; }
+  .rt-head__nums { flex-wrap: wrap; }
+  .rt-head__nums > div { padding-right: 12px; margin-right: 12px; }
+  .rt-tabs { margin-top: var(--sp-3); }
+  .rt-station { padding: 16px 0; }
+  .rt-note { padding: 16px; }
+  .hist-year__n { font-size: var(--fs-6); }
+}

@@ -1,0 +1,49 @@
+﻿保定红色足迹地图 · 起步包运行说明
+
+起步包只有目录和五个空的蓝图（五块各一页“还没做”），连数据库的设置写好了，功能全部由你们自己写。
+下面的命令都在 cmd（命令提示符）里输入。PowerShell 里 < 用不了，activate 也可能被拦，所以用 cmd。
+
+一、准备（每人做一次）
+1. 解压到 D:\，得到 D:\redmap 文件夹。
+   全组从同一份起步包开始；组内怎么传代码各组自己定（QQ 群文件、U 盘、Git 都行），交到 Moodle 上的才算数。
+2. 导入教师提供的数据库（库名 red_memory，四张表：source 出处、site 革命文物、museum 纪念馆、designation 国家级名录）：
+     cd /d D:\redmap
+     mysql -u root -p --default-character-set=utf8mb4 < db\init.sql
+   输入 MySQL 的密码，没有任何输出就是成功了。
+3. 建虚拟环境、装包：
+     python -m venv venv
+     venv\Scripts\activate
+     pip install -r requirements.txt
+   成功后命令行最前面有 (venv)。以后每次打开 cmd，先 cd /d D:\redmap，再 venv\Scripts\activate。
+4. 打开 config.py，把 root 和 123456 换成你自己 MySQL 的用户名和密码；SECRET_KEY 换成全组商量好的一串字符。
+
+二、运行
+5. python app.py，浏览器打开 http://127.0.0.1:5000/
+   首页写着“数据库连上了：site 表里有 106 处革命文物。”就对了。停止：在 cmd 里按 Ctrl+C。
+
+三、常见报错
+   首页写“数据库没连上：…Access denied for user 'root'@'localhost'…”   密码不对，改 config.py
+   首页写“数据库没连上：…Unknown database 'red_memory'…”              没做第 2 步
+   'cryptography' package is required                                 pip install cryptography
+   No module named 'flask'                                            没进虚拟环境，先 venv\Scripts\activate
+
+四、本组新加的表
+6. 本组新加的表、字段和演示数据，写进 db\extra.sql，导入：
+     mysql -u root -p --default-character-set=utf8mb4 red_memory < db\extra.sql
+   全组每人都导一遍，大家的库才一样。
+7. 想把教师提供的四张表恢复原样、重新导 init.sql 时：如果你们的表有外键指向 site，
+   init.sql 会在中途报错停下：Cannot drop table 'site' referenced by a foreign key constraint，
+   这时 museum、designation 两张表已经被它删掉了。
+   所以要先删掉你们自己那几张有外键的表，再导 init.sql，再导 extra.sql。
+
+五、交作业（详见作业要求第五章“怎样打包和提交”）
+8. 中间节点和个人终版，每人交自己负责的那一块：
+   打开 D:\redmap 文件夹，在地址栏输入 cmd 回车，打开命令行窗口，输入：
+     python pack.py map                        （map 换成你负责的文件夹）
+     python pack.py map templates\base.html    （这次还改了公共文件的，一起写上）
+   打好的 zip 在项目文件夹里的 packed 文件夹中，把它拖到 Moodle 对应作业的上传框里，点“保存更改”。
+   不用脚本也可以：把自己负责的文件夹右键压缩成 zip 上传，不要把 venv 这类虚拟环境文件夹一起压进去。
+9. 小组终版（组里一人交）：先导出数据库，再打包整个项目：
+     mysqldump -u root -p --default-character-set=utf8mb4 --databases red_memory -r 数据库导出.sql
+     python pack.py --all
+   导出要用 -r 写文件，不要用 > ：在 PowerShell 里 > 写出来的是 UTF-16 编码的文件，导不回去。

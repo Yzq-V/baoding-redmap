@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}出错了{% endblock %} · 保定红色足迹地图</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%238C1A1D'/%3E%3Ctext x='32' y='46' font-size='40' font-family='serif' font-weight='700' text-anchor='middle' fill='%23ffffff'%3E%E7%BA%A2%3C/text%3E%3C/svg%3E">
+<style>
+  /* 错误页独立布局：不依赖外部 CSS/JS/字体，500 时也能正常显示 */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px;
+    background-color: #7E1417;
+    background-image:
+      repeating-linear-gradient(116deg, rgba(232,206,121,.13) 0px, rgba(232,206,121,.13) 1px, transparent 1px, transparent 13px),
+      radial-gradient(1200px 620px at 50% -12%, #C43A2E 0%, rgba(196,58,46,0) 64%),
+      linear-gradient(180deg, #9C1F23 0%, #7E1417 55%, #5C0F11 100%);
+    color: #1C1A17;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.8;
+  }
+  .skip-link {
+    position: fixed; left: 12px; top: -80px; z-index: 10;
+    padding: 10px 16px; border-radius: 2px;
+    background: #C9A227; color: #2A1E05;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+  }
+  .skip-link:focus { top: 12px; }
+  :focus-visible { outline: 2px solid #8C1A1D; outline-offset: 3px; }
+  .skip-link:focus-visible { outline-color: #2A1E05; }
+  main:focus { outline: none; }
+  .box {
+    text-align: center; padding: 3rem 4rem 2.6rem;
+    width: 100%; max-width: 560px;
+    background: #FDFBF5; border: 1px solid rgba(201,162,39,.32);
+    box-shadow: 0 0 0 1px rgba(201,162,39,.08), 0 24px 72px rgba(0,0,0,.42);
+    position: relative;
+  }
+  .box::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, rgba(201,162,39,0), rgba(232,206,121,.95) 50%, rgba(201,162,39,0));
+  }
+  .code {
+    font-size: 5rem; line-height: 1; color: #8C1A1D; letter-spacing: .05em;
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  }
+  h1 { font-size: 1.25rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  p { color: #6B6259; margin: 0 0 1.5rem; }
+  .actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; }
+  a, .linklike {
+    color: #8C1A1D; text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    font: inherit; background: none; cursor: pointer;
+    padding: 6px 2px; border-radius: 2px;
+  }
+  .linklike { border-top: 0; border-left: 0; border-right: 0; }
+  a:hover, .linklike:hover { color: #6B1215; border-bottom-width: 2px; }
+  .dot { color: #8A7F6C; margin: 0 .2rem; }
+  @media (max-width: 640px) {
+    .box { padding: 2.2rem 1.4rem 1.8rem; }
+    .code { font-size: 3.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <main id="main" tabindex="-1" class="box">
+    <div class="code">{% block code %}404{% endblock %}</div>
+    <h1>{% block heading %}这一页没找到{% endblock %}</h1>
+    {% block message %}{% endblock %}
+    <div class="actions">
+      {% block actions %}
+      <button type="button" class="linklike" onclick="if (history.length > 1) history.back(); else location.href='{{ url_for('index') }}';">返回上一页</button>
+      <span class="dot" aria-hidden="true">·</span>
+      <a href="{{ url_for('index') }}">回到首页</a>
+      {% endblock %}
+    </div>
+  </main>
+</body>
+</html>

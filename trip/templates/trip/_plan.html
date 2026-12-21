@@ -1,0 +1,145 @@
+{# 行程排程结果展示（工作台预览 / 详情页 / 分享页共用）
+   变量：plan（dict）、
+        result_title（默认「行程预览」）、result_id（可选，供 aria-labelledby）、
+        suggest_mode（'get' 工作台 / 'post' 详情页 / 'none' 不显示，默认 'none'）、
+        suggest_action（表单 action，默认当前页）、suggest_params（GET 模式的隐藏字段 dict） #}
+{% if plan %}
+{% set summary = plan.summary or {} %}
+<section class="trip-result" aria-labelledby="{{ result_id|default('trip-result-title') }}">
+  <div class="trip-result__head">
+    <h2 class="trip-result__title" id="{{ result_id|default('trip-result-title') }}">{{ result_title|default('行程预览') }}</h2>
+    <p class="trip-result__sub">
+      候选池 {{ summary.candidates|default(0) }} 处，排入 <b>{{ summary.stops|default(0) }}</b> 处，未排入 {{ summary.unplanned|default(0) }} 处。
+    </p>
+  </div>
+
+  <div class="trip-sum">
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ summary.days|default(0) }}</span><span class="trip-sum__l">天</span></div>
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ summary.stops|default(0) }}</span><span class="trip-sum__l">站</span></div>
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ summary.total_km|default(0) }}</span><span class="trip-sum__l">公里</span></div>
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ ((summary.total_min|default(0)) / 60)|round(1) }}</span><span class="trip-sum__l">小时（含路上）</span></div>
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ summary.travel_min|default(0) }}</span><span class="trip-sum__l">分钟在途</span></div>
+    <div class="trip-sum__cell"><span class="trip-sum__n">{{ summary.visit_min|default(0) }}</span><span class="trip-sum__l">分钟参观</span></div>
+  </div>
+
+  {% if plan.warnings %}
+  <div class="trip-warn" role="status">
+    <h3 class="trip-warn__title">出发前注意</h3>
+    <ul class="trip-warn__list">
+      {% for w in plan.warnings %}<li>{{ w }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="trip-days">
+    {% for day in plan.days %}
+    {% set totals = day.totals or {} %}
+    <article class="trip-day" id="trip-day-{{ day.day }}" aria-labelledby="trip-day-title-{{ day.day }}">
+      <header class="trip-day__head">
+        <h3 class="trip-day__title" id="trip-day-title-{{ day.day }}">Day {{ day.day }} · 第 {{ day.day }} 天</h3>
+        <div class="trip-day__meta">
+          <span>{{ day.stops|length }} 站</span>
+          <span>{{ totals.km|default(0) }} 公里</span>
+          <span>约 {{ ((totals.min|default(0)) / 60)|round(1) }} 小时</span>
+          {% if totals.end_time %}<span>预计 {{ totals.end_time }} 结束</span>{% endif %}
+          {% if totals.over_budget %}<span class="tag tag--red">超出当日时间预算</span>{% endif %}
+        </div>
+      </header>
+
+      {% if day.warnings %}
+      <ul class="trip-day__warn">
+        {% for w in day.warnings %}<li>{{ w }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if day.timeline %}
+      <ol class="trip-tl">
+        {% for row in day.timeline %}
+          {% if row.kind == 'start' %}
+          <li class="trip-tl__row trip-tl__row--start">
+            <span class="trip-tl__time">{{ row.time }}</span>
+            <span class="trip-tl__body">从 <b>{{ row.name }}</b> 出发</span>
+          </li>
+          {% elif row.kind == 'move' %}
+          <li class="trip-tl__row trip-tl__row--move">
+            <span class="trip-tl__time">{{ row.time }}</span>
+            <span class="trip-tl__body">
+              <span class="trip-tl__arrow" aria-hidden="true">↓</span>
+              {{ row.km }} 公里 · 约 {{ row.min }} 分钟
+              {% if row.get('from') or row.get('to') %}
+              <span class="trip-tl__via">{{ row.get('from', '') }} → {{ row.get('to', '') }}</span>
+              {% endif %}
+            </span>
+          </li>
+          {% elif row.kind == 'stop' %}
+          <li class="trip-tl__row trip-tl__row--stop">
+            <span class="trip-tl__time">{{ row.arrive }}<br><em>{{ row.leave }}</em></span>
+            <span class="trip-tl__body">
+              <a class="trip-tl__name" href="{{ row.url if row.get('url') else url_for('browse.site_detail', site_id=row.id) }}">{{ row.name }}</a>
+              <span class="trip-tl__tags">
+                {% if row.get('forced') %}<span class="tag tag--solid">必去</span>{% endif %}
+                {% if row.get('level_short') %}<span class="tag tag--red">{{ row.level_short }}</span>{% endif %}
+                {% if row.get('county') %}<span class="tag tag--ink">{{ row.county }}</span>{% endif %}
+                {% if row.get('category') %}<span class="tag tag--ink">{{ row.category }}</span>{% endif %}
+                <span class="tag">停留 {{ row.stay }} 分钟</span>
+                {% if row.get('km_from_prev') is not none and row.get('km_from_prev') %}<span class="tag tag--ink">距上一站 {{ row.km_from_prev }} 公里</span>{% endif %}
+                {% if row.get('precise') is defined and not row.precise %}<span class="tag tag--ink">坐标仅到县区</span>{% endif %}
+                {% if row.get('has_intro') %}<span class="tag tag--gold">有简介</span>{% endif %}
+              </span>
+            </span>
+          </li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p class="trip-day__empty">这一天没有排入站点。</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+
+  {% if plan.get('suggestions') and suggest_mode|default('none') != 'none' %}
+  <section class="trip-suggest" aria-labelledby="trip-suggest-title">
+    <h3 class="trip-subtitle" id="trip-suggest-title">补位建议
+      <span class="trip-subtitle__hint">候选池里还有这些点没排进来，顺路的话可以加一站</span>
+    </h3>
+    <ul class="trip-suggest__list">
+      {% for sg in plan.suggestions %}
+      <li class="trip-suggest__item">
+        <div class="trip-suggest__info">
+          <b class="trip-suggest__name">{{ sg.name }}</b>
+          <span class="trip-suggest__meta">
+            {% if sg.get('county') %}{{ sg.county }} · {% endif %}
+            {% if sg.get('level_short') %}{{ sg.level_short }} · {% endif %}
+            第 {{ sg.day }} 天 · 约多花 {{ sg.extra_min }} 分钟{% if sg.get('extra_km') %} / {{ sg.extra_km }} 公里{% endif %}
+          </span>
+          {% if sg.get('reason') %}<span class="trip-suggest__reason">{{ sg.reason }}</span>{% endif %}
+        </div>
+        {% if suggest_mode == 'get' %}
+        <form method="get" action="{{ suggest_action if suggest_action is defined else url_for('trip.index') }}" class="trip-suggest__form">
+          <input type="hidden" name="go" value="1">
+          {% for k, v in (suggest_params|default({})).items() %}
+          <input type="hidden" name="{{ k }}" value="{{ v }}">
+          {% endfor %}
+          {% set _sp = suggest_params|default({}) %}
+          <input type="hidden" name="sites" value="{{ (_sp.get('sites', '') ~ ',' if _sp.get('sites') else '') ~ sg.site_id }}">
+          <button class="btn btn--ghost btn--sm" type="submit">加入候选并重排</button>
+        </form>
+        {% elif suggest_mode == 'post' %}
+        <form method="post" action="{{ suggest_action if suggest_action is defined else '' }}" class="trip-suggest__form">
+          <input type="hidden" name="extra_site_id" value="{{ sg.site_id }}">
+          <button class="btn btn--ghost btn--sm" type="submit">加入候选并重排</button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <div class="trip-note">
+    <p><b>怎么估的</b>　停留时长按级别取固定值（全国重点 60 分钟、省级 45、市级 40、县级 30）；路上时间按球面距离乘绕路系数、自驾 45 km/h / 步行 4.5 km/h 估算，自驾另加 8 分钟停车步行。名录未收录开放时间，本计划不假设开馆，出发前请先确认。</p>
+    <p><b>费用说明</b>　各文物点门票价格在公开渠道查不到，本计划只估算参观与路上时间，不估算费用，也不编造票价。</p>
+  </div>
+</section>
+{% endif %}

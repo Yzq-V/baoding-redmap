@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}浏览查找 · 保定红色足迹地图{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('browse.static', filename='browse.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-head__eyebrow">Browse · {{ total }} Relics</div>
+    <h1>浏览查找</h1>
+    <p>按县区、级别、类别筛选，或直接搜索名称、简介、标签、纪念馆。每一条都标注资料来源，可点开核对。</p>
+  </div>
+
+  <form class="filters" method="get" action="{{ url_for('browse.index') }}">
+    <div class="filters__row">
+      <div class="field">
+        <label for="county">县区</label>
+        <select class="select" id="county" name="county">
+          <option value="">全部县区</option>
+          {% for c in counties %}
+          <option value="{{ c }}" {% if c == county %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="level">级别</label>
+        <select class="select" id="level" name="level">
+          <option value="">全部级别</option>
+          {% for l in levels %}
+          <option value="{{ l }}" {% if l == level %}selected{% endif %}>{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="category">类别</label>
+        <select class="select" id="category" name="category">
+          <option value="">全部类别</option>
+          {% for c in cats %}
+          <option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="q">关键词搜索</label>
+        <input class="input" type="search" id="q" name="q" value="{{ kw }}" placeholder="如：地道战、白求恩、冉庄">
+      </div>
+      <div class="filters__actions">
+        <button class="btn btn--primary" type="submit">查询</button>
+        <a class="filters__reset" href="{{ url_for('browse.index') }}">重置</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="result-bar">
+    共 <b>{{ pag.total }}</b> 处
+    {% if county or level or category or kw %}
+    <div class="chips">
+      {% if county %}<span class="chip">{{ county }}<a href="{{ url_for('browse.index', level=level, category=category, q=kw) }}">×</a></span>{% endif %}
+      {% if level %}<span class="chip">{{ level }}<a href="{{ url_for('browse.index', county=county, category=category, q=kw) }}">×</a></span>{% endif %}
+      {% if category %}<span class="chip">{{ category }}<a href="{{ url_for('browse.index', county=county, level=level, q=kw) }}">×</a></span>{% endif %}
+      {% if kw %}<span class="chip">“{{ kw }}”<a href="{{ url_for('browse.index', county=county, level=level, category=category) }}">×</a></span>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if museum_hits %}
+  <section class="museum-hits" aria-label="相关纪念馆">
+    <h2 class="museum-hits__title">相关纪念馆（{{ museum_hits|length }}）</h2>
+    <ul class="museum-hits__list">
+      {% for m in museum_hits %}
+      <li>
+        <a class="museum-hit" href="{{ url_for('browse.museum_detail', museum_id=m.id) }}">
+          <span class="museum-hit__name">{{ m.name | hl(kw) }}</span>
+          {% if m.address %}<span class="museum-hit__addr">{{ m.address | hl(kw) }}</span>{% endif %}
+          <span class="museum-hit__go">查看 →</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if pag.items %}
+  <div class="relic-list">
+    {% for s in pag.items %}
+    <a class="relic" href="{{ url_for('browse.site_detail', site_id=s.id) }}?back={{ request.full_path | urlencode }}">
+      <div class="relic__no">No.{{ '%03d' % s.id }}</div>
+      <div class="relic__main">
+        <div class="relic__name">
+          {{ s.name | hl(kw) }}
+          {% if s.level and s.level.startswith('全国重点') %}
+          <span class="tag tag--solid">全国重点</span>
+          {% elif s.level and s.level.startswith('省级') %}
+          <span class="tag tag--gold">省级</span>
+          {% endif %}
+        </div>
+        <div class="relic__meta">
+          <span>{{ s.county | hl(kw) }}</span><i></i>
+          <span>{{ s.category | hl(kw) }}</span>
+          {% if s.batch %}<i></i><span>第 {{ s.batch }} 批</span>{% endif %}
+          {% if s.tags %}<i></i><span>{{ s.tags | hl(kw) }}</span>{% endif %}
+        </div>
+        {% if s.level_note %}<div class="relic__note">{{ s.level_note | hl(kw) }}</div>{% endif %}
+        {% if notes.get(s.id) %}
+        <div class="relic__hits">
+          {% for label, hit_text in notes[s.id] %}
+          <div class="relic__hit"><span class="relic__hit-tag">{{ label }}</span>{{ hit_text | hl(kw) }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="relic__go">查看 →</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if pag.pages > 1 %}
+  <nav class="pager">
+    {% if pag.has_prev %}
+    <a href="{{ url_for('browse.index', page=pag.prev_num, county=county, level=level, category=category, q=kw) }}">← 上一页</a>
+    {% endif %}
+    {% for p in pag.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+      {% if p %}
+        {% if p == pag.page %}
+        <span class="is-current">{{ p }}</span>
+        {% else %}
+        <a href="{{ url_for('browse.index', page=p, county=county, level=level, category=category, q=kw) }}">{{ p }}</a>
+        {% endif %}
+      {% else %}
+      <span>…</span>
+      {% endif %}
+    {% endfor %}
+    {% if pag.has_next %}
+    <a href="{{ url_for('browse.index', page=pag.next_num, county=county, level=level, category=category, q=kw) }}">下一页 →</a>
+    {% endif %}
+    <span style="margin-left:auto">第 {{ pag.page }} / {{ pag.pages }} 页</span>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="block-empty block-empty--search" role="status">
+    <p class="block-empty__title">没有找到匹配的文物</p>
+    <p class="block-empty__desc">
+      {% if kw and museum_hits %}文物中没有名称、简介、标签或地址包含「{{ kw }}」的条目，但上方为你找到了 {{ museum_hits|length }} 座相关纪念馆。{% elif kw %}没有名称、简介、标签或纪念馆包含「{{ kw }}」的条目。{% else %}当前筛选条件下没有文物。{% endif %}
+      可以换个关键词，或放宽县区 / 级别 / 类别条件再试。
+    </p>
+    <div class="btn-row block-empty__actions">
+      <a class="btn btn--primary" href="{{ url_for('browse.index') }}">清空全部条件</a>
+      {% if kw %}<a class="btn btn--ghost" href="{{ url_for('map.index', q=kw) }}">在地图上找「{{ kw }}」</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

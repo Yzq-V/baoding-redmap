@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ trip.title }} · 分享的参观计划 · 保定红色足迹地图{% endblock %}
+
+{% block head %}
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('trip.static', filename='trip.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section trip-page">
+  <div class="wrap">
+
+    <nav class="crumb" aria-label="面包屑">
+      <a href="{{ url_for('trip.index') }}">参观计划</a><span aria-hidden="true">/</span><span aria-current="page">分享的计划</span>
+    </nav>
+
+    <div class="page-head trip-head">
+      <p class="eyebrow">SHARED TRIP</p>
+      <p class="trip-share-from">
+        {% if owner_name %}来自 <b>{{ owner_name }}</b> 的参观计划{% else %}一份分享的参观计划{% endif %}
+      </p>
+      <h1>{{ trip.title }}</h1>
+      <div class="trip-head__meta">
+        <span class="tag tag--red">{{ trip.days }} 天</span>
+        <span class="tag tag--gold">{{ trip.pace_label }}</span>
+        <span class="tag">{{ '自驾' if trip.mode == 'driving' else '步行' }}</span>
+        <span class="tag">{{ '只排候选库' if trip.scope == 'candidate' else '全部文物自动选点' }}</span>
+        <span class="tag tag--ink">每天 {{ trip.start_time }}–{{ trip.end_time }}</span>
+        {% if trip.origin_name %}<span class="tag tag--ink">从 {{ trip.origin_name }} 出发</span>{% endif %}
+        {% if trip.only_national %}<span class="tag tag--ink">只看全国重点</span>{% endif %}
+        {% if trip.prefer_intro %}<span class="tag tag--ink">优先有简介</span>{% endif %}
+      </div>
+      <div class="trip-head__actions">
+        {% if plan %}
+        <button type="button" class="btn btn--gold" id="btn-trip-poster" hidden>生成行程海报</button>
+        {% endif %}
+        <a class="btn btn--primary" href="{{ url_for('trip.index') }}">我也要规划 →</a>
+        {% if not session.get('user_id') %}
+        <a class="btn btn--ghost" href="{{ url_for('auth.login', next=url_for('trip.index')) }}">登录后管理我的行程</a>
+        {% endif %}
+      </div>
+      <p class="trip-hint trip-share-readonly">这是只读分享页：可以查看行程和补位说明，但不能编辑或删除。</p>
+    </div>
+
+    {% if plan %}
+    {% set result_title = '行程详情' %}
+    {% set result_id = 'trip-result-title' %}
+    {% set suggest_mode = 'none' %}
+    {% include 'trip/_plan.html' %}
+    {% else %}
+    <div class="block-empty trip-empty">
+      <p class="block-empty__title">这份行程暂时没有计划内容</p>
+      <p class="block-empty__desc">分享者可能正在重新调整行程，稍后再打开看看。</p>
+    </div>
+    {% endif %}
+
+    <div class="trip-links">
+      <a class="btn btn--primary" href="{{ url_for('trip.index') }}">我也要规划 →</a>
+      <a class="btn btn--ghost" href="{{ url_for('map.index') }}">去地图看看</a>
+    </div>
+
+  </div>
+</section>
+
+{% if plan %}
+<script type="application/json" id="trip-poster-data">{{ {
+  'trip': {
+    'title': trip.title,
+    'days': trip.days,
+    'pace_label': trip.pace_label,
+    'mode': trip.mode,
+    'origin_name': trip.origin_name,
+    'start_time': trip.start_time,
+    'end_time': trip.end_time,
+    'owner': owner_name or ''
+  },
+  'plan': plan
+} | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if plan %}
+<script src="{{ url_for('trip.static', filename='trip-poster.js') }}" defer></script>
+{% endif %}
+{% endblock %}

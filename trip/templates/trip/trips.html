@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}我的行程 · 参观计划 · 保定红色足迹地图{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}">
+<link rel="stylesheet" href="{{ url_for('trip.static', filename='trip.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="section trip-page">
+  <div class="wrap">
+
+    <nav class="crumb" aria-label="面包屑">
+      <a href="{{ url_for('trip.index') }}">参观计划</a><span aria-hidden="true">/</span><span aria-current="page">我的行程</span>
+    </nav>
+
+    <div class="page-head">
+      <p class="eyebrow">MY TRIPS</p>
+      <h1>我的行程</h1>
+      <p class="page-lead">保存过的参观计划都在这里：可以随时打开重排、改候选库、分享或导出海报。</p>
+    </div>
+
+    {% if trips %}
+    <ul class="trip-cards">
+      {% for t in trips %}
+      <li class="trip-card">
+        <div class="trip-card__main">
+          <h2 class="trip-card__title">
+            <a href="{{ url_for('trip.detail', trip_id=t.trip_id) }}">{{ t.title }}</a>
+          </h2>
+          <div class="trip-card__meta">
+            <span class="tag tag--red">{{ t.days }} 天</span>
+            <span class="tag tag--gold">{{ t.pace_label }}</span>
+            <span class="tag">{{ '自驾' if t.mode == 'driving' else '步行' }}</span>
+            <span class="tag">{{ '只排候选库' if t.scope == 'candidate' else '全部文物自动选点' }}</span>
+            <span class="tag tag--ink">{{ t.stops }} 站</span>
+            {% if t.share_token %}<span class="tag tag--solid">已分享</span>{% else %}<span class="tag tag--ink">未分享</span>{% endif %}
+          </div>
+          <p class="trip-card__time">
+            创建于 {{ t.created_at.strftime('%Y-%m-%d %H:%M') if t.created_at and t.created_at.strftime is defined else (t.created_at or '—') }}
+            · 最近更新 {{ t.updated_at.strftime('%Y-%m-%d %H:%M') if t.updated_at and t.updated_at.strftime is defined else (t.updated_at or '—') }}
+          </p>
+        </div>
+        <div class="trip-card__actions">
+          <a class="btn btn--primary btn--sm" href="{{ url_for('trip.detail', trip_id=t.trip_id) }}">查看 / 调整</a>
+          <details class="trip-danger trip-danger--inline">
+            <summary class="trip-danger__summary">删除</summary>
+            <form method="post" action="{{ url_for('trip.delete', trip_id=t.trip_id) }}" class="trip-inline-form"
+                  onsubmit="return confirm('确定删除这份行程吗？删除后无法恢复。');">
+              <button class="btn btn--ghost btn--sm trip-danger__btn" type="submit">确认删除</button>
+            </form>
+          </details>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="trip-links">
+      <a class="btn btn--ghost" href="{{ url_for('trip.index') }}">← 回到工作台规划新行程</a>
+    </div>
+    {% else %}
+    <div class="block-empty trip-empty">
+      <p class="block-empty__title">还没有保存过行程</p>
+      <p class="block-empty__desc">去工作台选好天数、节奏和候选文物，生成计划后点「保存这个行程」，就会出现在这里。</p>
+      <div class="block-empty__actions">
+        <a class="btn btn--primary" href="{{ url_for('trip.index') }}">去规划一份行程</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,159 @@
+/* 公共部分：注册、登录、退出 —— 左文右表，红金克制 */
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 64px;
+  align-items: start;
+  padding: 56px 0 88px;
+}
+
+.auth__side {
+  border-left: 3px solid var(--red-700);
+  padding-left: 28px;
+}
+
+.auth__eyebrow {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--red-700);
+  font-weight: 600;
+}
+
+.auth__title {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  line-height: 1.2;
+  margin: 10px 0 14px;
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+
+.auth__lead {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.95;
+  max-width: 40ch;
+  margin: 0;
+}
+
+.auth__quote {
+  margin-top: 36px;
+  padding: 18px 20px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--gold-500);
+}
+
+.auth__quote p {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--red-800);
+  margin: 0 0 8px;
+  line-height: 1.7;
+}
+
+.auth__quote span {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.auth__form {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--red-700);
+  padding: 32px;
+}
+
+.auth__form .field { margin-bottom: 18px; }
+
+.auth__form .btn { margin-top: 6px; }
+
+.auth__alt {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.auth__alt a {
+  color: var(--red-700);
+  border-bottom: 1px solid rgba(140, 26, 29, .3);
+}
+
+/* 字段说明文字 */
+.field__hint {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+/* 密码强度条 */
+.pw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.pw__bar {
+  flex: 1;
+  height: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.pw__bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--red-600);
+  transition: width .28s var(--ease-out), background .28s;
+}
+
+.pw__text {
+  font-size: 12px;
+  color: var(--ink-3);
+  min-width: 6.5em;
+  text-align: right;
+}
+
+/* 验证码 */
+.captcha {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.captcha .input {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.captcha__img {
+  flex: 0 0 auto;
+  width: 128px;
+  height: 46px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color .2s;
+}
+
+.captcha__img:hover {
+  border-color: var(--gold-500);
+}
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 32px 0 56px;
+  }
+  .auth__title { font-size: 32px; }
+  .auth__form { padding: 24px; }
+}
